@@ -14,8 +14,8 @@ jobs:
   pdf:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install pandoc and LuaLaTeX
@@ -26,7 +26,7 @@ jobs:
           python -m pip install pypandoc_binary
       - name: Build the PDFs
         run: python tools/make_pdfs.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: kpfm-bem-docs-pdf
           path: docs/pdf/*.pdf

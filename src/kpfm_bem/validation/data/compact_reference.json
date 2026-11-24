@@ -1,0 +1,69 @@
+{
+  "description": "Compact regression reference, pixel quadtree (written by kpfm-bem validate regression --write-reference)",
+  "points_nm": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      -30.0,
+      10.0
+    ]
+  ],
+  "compact_overrides": {
+    "n_workers": 1,
+    "numba_threads_per_worker": 1,
+    "blas_threads_per_worker": 1,
+    "topography_source": "synthetic",
+    "surface_type": "gaussian_bump",
+    "surface_amplitude_nm": 3.0,
+    "surface_scale_nm": 15.0,
+    "surface_center_x_nm": 0.0,
+    "surface_center_y_nm": 0.0,
+    "lx_nm": 1000.0,
+    "ly_nm": 1000.0,
+    "topography_nx": 500,
+    "topography_ny": 500,
+    "charge_type": "gaussian",
+    "charge_scale_nm": 20.0,
+    "charge_x_nm": 0.0,
+    "charge_y_nm": 0.0,
+    "sigma0_C_m2": 0.0002,
+    "flat_cache_offsets_nm": [
+      -2.0,
+      -1.0,
+      0.0,
+      1.0,
+      2.0,
+      3.0
+    ],
+    "kernel_half_width_nm": 400.0,
+    "kernel_n": 401
+  },
+  "rows": [
+    {
+      "VB_AM_V": 0.1776218899942545,
+      "Vrough_AM_V": 0.189158704022019,
+      "VB_FM_V": 0.141510282068043,
+      "Vrough_FM_V": 0.15041252933119148,
+      "C_B_F": 2.134300597928737e-18,
+      "C_rough_F": 2.096702134702996e-18,
+      "Cprime_B_F_per_m": -2.909819802189828e-11,
+      "Cprime_rough_F_per_m": -2.5833271383753528e-11,
+      "Csecond_B_F_per_m2": 0.004030468413565443,
+      "Csecond_rough_F_per_m2": 0.0035267826581543457
+    },
+    {
+      "VB_AM_V": 0.10681933085209702,
+      "Vrough_AM_V": 0.10891888157720502,
+      "VB_FM_V": 0.07726201090520388,
+      "Vrough_FM_V": 0.07853604442305441,
+      "C_B_F": 2.134300597928737e-18,
+      "C_rough_F": 2.138153604441961e-18,
+      "Cprime_B_F_per_m": -2.909819802189828e-11,
+      "Cprime_rough_F_per_m": -2.958453855685676e-11,
+      "Csecond_B_F_per_m2": 0.004030468413565443,
+      "Csecond_rough_F_per_m2": 0.004112788652929594
+    }
+  ]
+}

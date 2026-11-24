@@ -1,0 +1,37 @@
+name: docs
+
+# PDF versions of the Markdown documents (tools/make_pdfs.py): attached to every GitHub release,
+# and downloadable as a workflow artifact when run by hand.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pdf:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pandoc and LuaLaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-luatex texlive-latex-recommended \
+            texlive-latex-extra texlive-fonts-recommended fonts-dejavu-core fonts-dejavu-extra
+          python -m pip install pypandoc_binary
+      - name: Build the PDFs
+        run: python tools/make_pdfs.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kpfm-bem-docs-pdf
+          path: docs/pdf/*.pdf
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" docs/pdf/*.pdf --clobber

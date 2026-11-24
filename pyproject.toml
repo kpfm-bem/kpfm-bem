@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kpfm-bem"
+dynamic = ["version"]
+description = "Boundary-element and perturbative solvers for AM/FM Kelvin probe force microscopy on rough, charged dielectric films"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Elisa Palacios-Lidón", email = "elisapl@um.es" },
+    { name = "Andrés M. Somoza", email = "asg@um.es" },
+]
+keywords = ["Kelvin probe force microscopy", "KPFM", "boundary element method", "electrostatics",
+            "surface charge", "dielectric films", "atomic force microscopy"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "numba>=0.58",
+    "pandas>=1.5",
+    "matplotlib>=3.6",
+    "threadpoolctl>=3.1",
+]
+
+[project.urls]
+Repository = "https://github.com/kpfm-bem/kpfm-bem"
+Documentation = "https://github.com/kpfm-bem/kpfm-bem/tree/main/docs"
+Changelog = "https://github.com/kpfm-bem/kpfm-bem/blob/main/CHANGELOG.md"
+
+[project.scripts]
+kpfm-bem = "kpfm_bem.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "kpfm_bem.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+kpfm_bem = ["validation/data/*.json"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not slow'"
+markers = ["slow: long validations (minutes); run with -m slow or -m ''"]

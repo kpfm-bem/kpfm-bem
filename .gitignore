@@ -1,0 +1,29 @@
+# Python bytecode and Numba JIT cache (src/__pycache__/*.nbi, *.nbc)
+__pycache__/
+*.py[cod]
+*.nbi
+*.nbc
+
+# Run results and generated documents
+outputs/
+logs/
+docs/pdf/
+checkpoints/
+*.npz
+
+/data/
+
+# Virtual environments
+.venv/
+venv*/
+
+# Editor / OS clutter
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# Packaging
+*.egg-info/
+build/
+dist/

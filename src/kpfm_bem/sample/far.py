@@ -18,7 +18,8 @@ The last step neglects how the topography under the tip changes its far kernel (
 percent of K_B).  For a charge of zero mean on scales well below the domain radius the error
 cancels between charges of both signs: with a Gaussian random charge (correlation length
 60-400 nm) it is below 1-3 % of the topography effect V_rough - V_B (sphere, domain 2.4 um; cone,
-domain 10-40 um).  A uniform charge does not cancel, and a uniform charge outside the raster is
+domain 10-40 um).  A domain that reaches all the raster charge needs no far kernel
+(options.sample_radius_nm).  A uniform charge does not cancel, and a uniform charge outside the raster is
 not supported (the raster check of the run warns when the charge has a large mean).
 
 FarTables holds the radial table of K_B (axisymmetric solver), continued beyond it with the

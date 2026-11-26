@@ -414,7 +414,8 @@ The sample mesh is a quadtree of curved blocks on the spline of the topography.
 Its blocks are small under the tip and grow with the distance (`PIXEL_KAPPA`,
 `PIXEL_MAX_BLOCK_NM`, `PIXEL_FAR_MAX_BLOCK_NM`). It extends to
 `BEM_SAMPLE_RADIUS_NM`: by default 1200 nm for the sphere and the cone length for
-`sphere_cone`.
+`sphere_cone`. With a charge raster it also covers the kernel grid and, up to 4 times
+those radii, all the charge of the raster with a margin (1.5 times its farthest distance from the scan).
 
 The full BEM is the only method for vertical spectroscopy and for saved kernels.
 

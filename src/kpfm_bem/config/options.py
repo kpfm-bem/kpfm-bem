@@ -125,19 +125,30 @@ def sample_radius_nm(cfg):
     """Radius of the pixel quadtree. 'auto': chosen by the tip type (1200 nm for the sphere, at
     least the cone length for sphere_cone), since beyond the quadtree the surface stays at the
     local height h_p (carried by V_A(h_p) - V_A(0)).  Beyond 1200 nm blocks grow up to
-    PIXEL_FAR_MAX_BLOCK_NM, so a wide domain costs about as much as the 1200 nm one."""
+    PIXEL_FAR_MAX_BLOCK_NM.  With a charge raster see charge_raster_reach_nm."""
     v = cfg["bem_sample_radius_nm"]
     if isinstance(v, str) and v.strip().lower() == "auto":
         r = float(get_tip(cfg["tip_geometry"]).auto_sample_radius_nm(cfg))
         if str(cfg.get("charge_type", "")).lower() == "file":
-            # a charge raster (charge everywhere): beyond the domain the raster charge gets the flat kernel
-            # (src/kpfm_bem/sample/far.py), accurate for a charge of zero mean; with a random charge the
-            # error is below 1-3 % of the topography effect for a domain of the cone length and smaller
-            # with four times it (the far blocks are large, so the cost hardly changes).  The domain also
-            # contains the kernel grid, so that all its charge gets the pair
-            r = max(4.0*r, 2.0*float(cfg["kernel_half_width_nm"]))
+            # a charge raster: beyond the domain its charge gets the flat kernel (src/kpfm_bem/sample/far.py),
+            # accurate for a charge of zero mean (error below 1-3 % of the topography effect with a domain of
+            # the cone length, smaller with four times it).  The charge is zero outside the raster, so the
+            # domain need not reach much farther than the raster: 1.5 times its reach (a domain that ends at the
+            # charge edge gives 0.8 % of the effect, sphere, 7 nm bump; 1.2 times 0.006 %; cone with a uniform
+            # 20 um raster: 0.14 % in AM with 1.5 times), and four times the tip radius only for rasters wider
+            # than that.  The domain also contains the kernel grid, so that all its charge gets the pair
+            r = max(r, 2.0*float(cfg["kernel_half_width_nm"]), min(4.0*r, 1.5*charge_raster_reach_nm(cfg)))
         return r
     return float(v)
+
+
+def charge_raster_reach_nm(cfg):
+    """Largest distance (nm) from a scan point to the charge of the raster.  The scan points lie on the
+    topography raster (LX_NM x LY_NM) and the charge on its raster (CHARGE_FILE_LX_NM x CHARGE_FILE_LY_NM),
+    both centred on the origin."""
+    lx, ly = float(cfg["lx_nm"]), float(cfg["ly_nm"])
+    cx = float(cfg.get("charge_file_lx_nm") or lx); cy = float(cfg.get("charge_file_ly_nm") or ly)
+    return float(np.hypot(0.5*(lx+cx), 0.5*(ly+cy)))
 
 
 def config_dict(C):
@@ -148,8 +159,9 @@ def config_dict(C):
     from kpfm_bem.config.schema import _path, all_options
     base = Path(getattr(C, "CONFIG_DIR", None) or Path.cwd())
     # full_bem_mesh_rule: part of the run signature, so that checkpoints of an older full-BEM
-    # mesh rule are not resumed (2: no faster block growth within BEM_ROUGH_OUTER_NM)
-    cfg = {"solver_runtime_version": SOLVER_VERSION, "full_bem_mesh_rule": 2, "outside_charge_rule": 2,
+    # mesh rule are not resumed (2: no faster block growth within BEM_ROUGH_OUTER_NM; 3: automatic
+    # domain limited by the reach of a charge raster)
+    cfg = {"solver_runtime_version": SOLVER_VERSION, "full_bem_mesh_rule": 3, "outside_charge_rule": 2,
            "config_dir": str(base)}
     for o in all_options():
         v = getattr(C, o.name, o.default)

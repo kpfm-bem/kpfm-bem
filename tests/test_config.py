@@ -87,3 +87,21 @@ def test_run_signature_follows_the_input_files(tmp_path):
 def test_run_signature_without_input_files_ignores_their_hashes():
     from kpfm_bem.config.options import input_file_hashes
     assert input_file_hashes(load_config().settings()) == {}
+
+
+def test_auto_sample_radius_with_a_charge_raster():
+    """BEM_SAMPLE_RADIUS_NM = "auto" with a charge raster: the tip radius, the kernel grid, and the reach
+    of the raster charge (times 1.5) up to 4 times the tip radius (no charge outside the raster)."""
+    from kpfm_bem.config.options import sample_radius_nm
+
+    def r(tip, lx, lc=None, charge="file"):
+        return sample_radius_nm(load_config(tip_geometry=tip, charge_type=charge, lx_nm=lx, ly_nm=lx,
+                                            charge_file_lx_nm=lc, charge_file_ly_nm=lc).settings())
+    assert r("sphere", 1120.0, charge="gaussian") == 1200.0
+    assert r("sphere", 1120.0) == 2400.0                                 # kernel grid
+    assert r("sphere", 1120.0, 3000.0) == pytest.approx(1.5*2060.0*2**0.5)  # 1.5 x reach of the charge
+    assert r("sphere", 1120.0, 20000.0) == 4800.0                        # at most 4 x 1200 nm
+    assert r("sphere_cone", 1120.0) == 10000.0                           # cone length
+    assert r("sphere_cone", 1120.0, 15000.0) == pytest.approx(1.5*8060.0*2**0.5)
+    assert r("sphere_cone", 60000.0) == 40000.0
+    assert r("sphere_cone", 60000.0, charge="gaussian") == 10000.0

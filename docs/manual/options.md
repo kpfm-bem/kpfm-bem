@@ -179,7 +179,7 @@ Quadtree of pixel blocks on the bicubic spline of the topography, block size <= 
 | `PIXEL_KAPPA` | `0.15` | advanced | block size factor (smaller: finer mesh) |
 | `PIXEL_MAX_BLOCK_NM` | `256.0` | advanced | largest block within 1200 nm (nm) |
 | `PIXEL_FAR_MAX_BLOCK_NM` | `2048.0` | advanced | largest block beyond 1200 nm (nm) |
-| `BEM_SAMPLE_RADIUS_NM` | `'auto'` | advanced | radius of the quadtree (nm); "auto": chosen by the tip type (1200 nm for the sphere, the cone length for sphere\_cone); beyond it the sample stays at h\_p |
+| `BEM_SAMPLE_RADIUS_NM` | `'auto'` | advanced | radius of the quadtree (nm); "auto": chosen by the tip type (1200 nm for the sphere, the cone length for sphere\_cone; with a charge raster also the kernel grid and, up to 4 times that radius, 1.5 times the reach of the raster charge); beyond it the sample stays at h\_p |
 | `BEM_ROUGH_INNER_NM` | `150.0` | advanced | real topography within this distance of the tip (nm) |
 | `BEM_ROUGH_OUTER_NM` | `300.0` | advanced | brought to the mean surface h = 0 at this distance (nm) |
 | `KERNEL_HALF_WIDTH_NM` | `1200.0` | advanced | half width (nm) of the charge grid: the square centred on the tip where the charge is sampled and acted on by the flat-film response (full\_bem, zero\_order\_fft); charge of a raster farther from the tip is added afterwards with the same flat kernel |

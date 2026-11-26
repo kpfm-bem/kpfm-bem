@@ -351,7 +351,8 @@ $$V_\mathrm{rough} = V_B + [V_A(h_p) - V_A(0)] + \Delta V_\mathrm{pair}, \qquad 
     largest blocks are `PIXEL_MAX_BLOCK_NM` (256 nm) within 1200 nm and
     `PIXEL_FAR_MAX_BLOCK_NM` (2048 nm) beyond.
   - **Domain.** The mesh extends to `BEM_SAMPLE_RADIUS_NM` (`"auto"`: 1200 nm for
-    the sphere, the cone length for the sphere with cone). Beyond it nothing is
+    the sphere, the cone length for the sphere with cone; larger with a charge raster,
+    section 6.1). Beyond it nothing is
     meshed: the far sample enters only through $V_A(h_p)$, as a flat film at the
     local height $h_p$, whereas the real sample there is at the mean height 0. The
     error of the truncation is therefore the effect of a height offset $h_p$ beyond
@@ -784,9 +785,16 @@ roughness effect $V_\mathrm{rough} - V_B$ (largest value over the 8 positions)
 | sphere + cone, 20 µm | 0.8 % | 1.9 % | < 0.1 % | < 0.1 % |
 
 The cut at the kernel grid, without the lift, would be too coarse for the cone in AM.
-`BEM_SAMPLE_RADIUS_NM = "auto"` takes 4 times the radius of the tip type with a charge
-raster (sphere 4.8 µm, cone 40 µm), well beyond these radii. The far blocks are large, so
-this hardly changes the cost. A flat kernel at the gap $d_0 + h_p$ for the far charge,
+With a charge raster, `BEM_SAMPLE_RADIUS_NM = "auto"` takes the radius of the tip type, but
+at least the kernel grid ($2\times$`KERNEL_HALF_WIDTH_NM`), and at least 1.5 times the reach of
+the charge (the largest distance from a point of the topography raster to one of the charge
+raster) up to 4 times the radius of the tip type (sphere 4.8 µm, cone 40 µm). The charge is zero
+outside its raster, so a domain that reaches all of it needs no far kernel; only a charge raster
+wider than these radii gets $K_B$ beyond the domain. The margin of 1.5 is needed: a domain that
+ends where the charge ends gives 0.8 % of the roughness effect in AM (sphere, 7 nm bump), 1.2
+times the reach 0.006 %; with the cone and a uniform 20 µm charge raster, 1.5 times the reach
+gives 0.14 % in AM against a domain of 80 µm (0.02 % for a random charge). A wider domain is not free: with the cone, 40 µm
+instead of 10 µm costs 1.8 times more per point. A flat kernel at the gap $d_0 + h_p$ for the far charge,
 the simpler alternative, is 3 to 10 times worse in AM.
 
 A uniform charge does not cancel. With the cone, a uniform charge beyond 10–20 µm still

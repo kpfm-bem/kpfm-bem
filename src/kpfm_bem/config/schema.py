@@ -204,7 +204,8 @@ OPTIONS = [
     Option("PIXEL_MAX_BLOCK_NM", 256.0, A, MESH, "largest block within 1200 nm (nm)", float),
     Option("PIXEL_FAR_MAX_BLOCK_NM", 2048.0, A, MESH, "largest block beyond 1200 nm (nm)", float),
     Option("BEM_SAMPLE_RADIUS_NM", "auto", A, MESH, 'radius of the quadtree (nm); "auto": chosen by the tip type\n'
-           "(1200 nm for the sphere, the cone length for sphere_cone); beyond it the sample stays at h_p"),
+           "(1200 nm for the sphere, the cone length for sphere_cone; with a charge raster also the kernel\n"
+           "grid and, up to 4 times that radius, 1.5 times the reach of the raster charge); beyond it the sample stays at h_p"),
     Option("BEM_ROUGH_INNER_NM", 150.0, A, MESH, "real topography within this distance of the tip (nm)"),
     Option("BEM_ROUGH_OUTER_NM", 300.0, A, MESH, "brought to the mean surface h = 0 at this distance (nm)"),
     Option("KERNEL_HALF_WIDTH_NM", 1200.0, A, MESH, "half width (nm) of the charge grid: the square centred on the tip where the\n"

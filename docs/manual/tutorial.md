@@ -9,8 +9,10 @@ covers:
 - the fast perturbative methods;
 - checking the accuracy of a result.
 
-The timings quoted were measured on a 2.3 GHz Xeon workstation with the default
-4 parallel workers. A recent laptop gives similar numbers.
+The timings quoted were measured on Linux, on a 2.3 GHz Xeon workstation with the
+default 4 parallel workers. An older desktop (a 4 GHz Core i7 of 2014, Windows 10)
+took about twice as long. On Windows and macOS `second_order_fft` is slower still
+(section 9).
 
 ---
 
@@ -44,7 +46,8 @@ python -m pip install ./kpfm-bem
 ```
 
 The environment must be active (`source kpfm-env/bin/activate` or `conda activate
-kpfm`) in every new terminal where you use `kpfm-bem`.
+kpfm`) in every new terminal where you use `kpfm-bem`. Without git, download the ZIP
+file instead and install the unpacked folder (`./kpfm-bem-main`); see the README.
 
 Check the installation:
 
@@ -304,6 +307,11 @@ CHARGE_TYPE = 'file'
 CHARGE_FILE = 'sigma_C_m2.npy'          # projected density, C/m^2
 ```
 
+`kpfm-bem check` warns here that the charge raster has a nonzero mean. The code takes
+the charge outside a raster as zero and assumes that, far from the tip, it averages
+out, which is not true of a uniform charge. This example is a single Gaussian well
+inside the raster, so zero outside is exact, and the warning can be ignored.
+
 Conventions of the rasters:
 - **Geometry.**
   - Row `j` of the array is y and column `i` is x. Row 0 is the lowest y.
@@ -352,6 +360,16 @@ The errors are against the full BEM, in % of the maximum of $V_\mathrm{rough} - 
 full BEM took about 3 min for this image. The second order chooses the size of its
 local window by itself and reports it (here ±225 nm).
 
+These methods need much more memory than the full BEM, even for this small image:
+about 6.5 GB for `first_order_fft` with this tip (3 GB with a sphere) and 9 GB for
+`second_order_fft`. Close other programs on a 16 GB computer. If the memory is not
+enough, the run stops after a few seconds with a message. The second order spends
+at most half of the free memory on its windows. With less memory it may stop at a
+smaller window than the accuracy needs, and then it warns ("window ... stopped by
+memory_limit"). On Linux the second order distributes its windows over processes
+(fork); on Windows and macOS it runs them in one process with threaded FFTs, which
+on Windows took about 4 times as long for the same work.
+
 To ignore the topography altogether, use the zero order:
 
 ```python
@@ -385,8 +403,11 @@ It reports two tables:
 - **B.** The change of $V_\mathrm{KPFM}$ itself, in mV and in % of V.
 
 For the example case it takes about 2 minutes:
-- **Table A.** The changes of the roughness effect stay below 0.25 %, except for a
-  larger rough zone around the tip, which changes it by 0.5 % in AM and 0.2 % in FM.
+- **Table A.** The changes of the roughness effect on $V_\mathrm{AM}$ and $V_\mathrm{FM}$
+  stay below 0.25 %, except for a larger rough zone around the tip, which changes
+  it by 0.5 % in AM and 0.2 % in FM. The column C (capacitance) changes more with
+  the domain (2 %): C depends on the whole sample under the cone, and enters
+  $V_\mathrm{KPFM}$ only through its derivatives, which the other columns check.
   The AM effect is small here (0.13 mV at these points), so 0.5 % of it is 0.0007 mV.
 - **Table B.** $V_\mathrm{KPFM}$ itself changes by at most 0.001 % (0.0008 mV).
 

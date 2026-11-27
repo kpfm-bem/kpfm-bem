@@ -693,10 +693,17 @@ references:
 | `perturbative` | the first and second order against the full BEM | ~11 min |
 | `extended` | charge rasters wider than the kernel grid, and a charge far from the tip | ~1.5 min |
 
-The times are for 4 cores. `quick` runs `regression` and `axisymmetric` (~1 min),
+The times are for 4 cores of a 2.3 GHz Xeon on Linux; an older desktop on Windows
+took about twice as long. `quick` runs `regression` and `axisymmetric` (~1 min),
 and `all` runs all of them (~16 min). Each one ends with `PASS` or `FAIL`. The
 `regression` reference allows for the small differences between library versions
 and processors. `--strict` applies the tolerance of the same machine.
+
+Some validations also print accuracy reports, which are not failures. `exact`
+checks a fine mesh against the exact solutions (that is the `PASS`), and then lists
+the quantities where the production mesh differs by more than 0.1 %, marked `WARN` (up to about
+0.5 % in C''). `axisymmetric` skips one case whose reference (method of fundamental
+solutions) is not accurate enough, and says so.
 
 ---
 
@@ -803,8 +810,16 @@ surface, charge everywhere, tip of 15 nm at 7 nm, 4 workers on 2.3 GHz Xeon core
 
 The full-BEM times are per point, measured on 36 points (the image time is
 extrapolated). The FFT methods need memory in proportion to the area covered by
-the charge and the scan. With a localized charge they are much faster: a
-1600-point image takes ~2 min.
+the charge and by the scan with `BEM_ROUGH_OUTER_NM` (300 nm) around it, so even a
+small image needs several GB: the 21 × 21 image of the tutorial takes ~3 GB with a
+sphere and ~6.5 GB with the cone (`first_order_fft`; 9 GB with `second_order_fft`).
+With a localized charge they are much faster: a 1600-point image takes ~2 min.
+
+**Windows and macOS.** There is no `fork()`, so `second_order_fft` computes its
+windows in one process with `N_WORKERS` FFT and BLAS threads instead of `N_WORKERS`
+processes: on a Windows 10 desktop it took about 4 times as long as on Linux for
+the same work (the other methods ran about as fast as the hardware allows, ~1.8
+times slower than the Xeon). It prints `second order: no fork() on this system`.
 
 **Large charge rasters.** The FFT methods put the whole charge raster on their grid
 (half a topography pixel), so their memory grows with the area of the charge raster,
@@ -819,9 +834,10 @@ memory:
 `second_order_fft` needs the memory of `first_order_fft` and its window matrices, which
 it limits to half the memory available: with less memory the window is smaller, and if
 it does not reach its tolerance a warning says so (`memory_limit`). Before building
-their grids, both methods estimate the memory they need and stop with
-`not enough memory: ...` if it exceeds the memory available, instead of slowing the
-computer down by swapping.
+their grids, a few seconds after the start, both methods estimate the memory they
+need and stop with `not enough memory: ...` if it exceeds 90 % of the memory
+available, instead of slowing the computer down by swapping. The message says what
+sets the size of the grids (the charge, or the scan) and what to do.
 
 The memory of `full_bem` (~0.6 GB) and `zero_order_fft` (~1 GB) does not depend on
 it. With a charge raster much wider than the scan, crop it for the FFT methods, or use

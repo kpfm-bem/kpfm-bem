@@ -71,7 +71,10 @@ kpfm-bem runs on Linux, macOS and Windows. It needs, installed beforehand:
   ([Miniforge](https://conda-forge.org/download/) or Anaconda);
 - **git**, to download the code ([git-scm.com](https://git-scm.com/downloads)).
   Without git, download the ZIP file from the GitHub page ("Code" → "Download ZIP")
-  and unpack it.
+  and unpack it. The folder is then called `kpfm-bem-main` instead of `kpfm-bem`: use
+  that name in the `pip install` line below. It must contain `pyproject.toml`
+  directly; some unzip tools (7-Zip "Extract files...", Windows "Extract all") add
+  a second folder level of the same name, so check it.
 
 No compiler is needed. The other dependencies (numpy, scipy, numba, pandas,
 matplotlib and threadpoolctl) are installed automatically. Install kpfm-bem in an
@@ -96,7 +99,9 @@ kpfm-bem validate quick
 ```
 
 Activate the environment (`source kpfm-env/bin/activate` or `conda activate kpfm`)
-in every new terminal before using `kpfm-bem`.
+in every new terminal before using `kpfm-bem`. On Windows, run the conda commands in
+the Anaconda Prompt (in PowerShell, `conda activate` works only after
+`conda init powershell` has been run once).
 
 ## Quick start
 

@@ -390,10 +390,10 @@ charge.
 
 | method | what it is | when to use it | cost |
 |---|---|---|---|
-| `full_bem` (default) | boundary-element solution of the rough sample at every tip position | reference results; profiles, spectroscopy, points | ~1.5–2.5 s per point and core |
+| `full_bem` (default) | boundary-element solution of the rough sample at every tip position | reference results; profiles, spectroscopy, points | ~0.7–1.1 s per point and core in an image |
 | `zero_order_fft` | the flat film only: $V_\mathrm{rough} = V_B$ | the contrast of the charge alone, any image size | seconds |
 | `first_order_fft` | first order in $h$, whole scan at once by FFT | quick large images, small topography | minutes |
-| `second_order_fft` | first plus second order (local windows) | large images of real samples | ~40–55 min for 256 × 256 |
+| `second_order_fft` | first plus second order (local windows) | large images of real samples | ~40–56 min for 256 × 256 |
 | `first_order_real_space` | the first order point by point | validation of the FFT version | like `full_bem` |
 
 ### 5.1 Full BEM
@@ -803,13 +803,17 @@ surface, charge everywhere, tip of 15 nm at 7 nm, 4 workers on 2.3 GHz Xeon core
 
 | method | sphere: time | peak memory | sphere and 10 µm cone: time | peak memory |
 |---|---|---|---|---|
-| `full_bem` | ~1.4 s per point and core (~6 h) | 0.6 GB | ~2.4 s per point and core (~11 h) | 0.6 GB |
-| `zero_order_fft` | 7 s | 0.6 GB | 8 s | 0.6 GB |
-| `first_order_fft` | 1.8 min | 4.3 GB | 3.7 min | 8.1 GB |
-| `second_order_fft` | 38 min | 6.3 GB | 54 min | 13 GB |
+| `full_bem` | ~0.76 s per point and core (~3.5 h) | 1.9 GB | ~1.1 s per point and core (~5.1 h) | 2.1 GB |
+| `zero_order_fft` | 5 s | 0.6 GB | 7 s | 0.6 GB |
+| `first_order_fft` | 1.4 min | 4.2 GB | 2.9 min | 8.1 GB |
+| `second_order_fft` | 42 min | 6.0 GB | 56 min | 12.5 GB |
 
-The full-BEM times are per point, measured on 36 points (the image time is
-extrapolated). The FFT methods need memory in proportion to the area covered by
+The full-BEM times are the mean per point on a contiguous block of 400 points of the
+image (the image time is extrapolated); the memory is that of the 4 workers together
+(~0.5 GB each). Scattered points cost more, 1.7 s (sphere) and 2.9 s (cone) per point
+on 36 random points: each worker first fills its cache of flat references for the tip
+heights it meets. The second order stopped at a window of ±305 nm, limited by the edge
+of the charge raster (it warns). The FFT methods need memory in proportion to the area covered by
 the charge and by the scan with `BEM_ROUGH_OUTER_NM` (300 nm) around it, so even a
 small image needs several GB: the 21 × 21 image of the tutorial takes ~3 GB with a
 sphere and ~6.5 GB with the cone (`first_order_fft`; 9 GB with `second_order_fft`).
@@ -839,7 +843,7 @@ need and stop with `not enough memory: ...` if it exceeds 90 % of the memory
 available, instead of slowing the computer down by swapping. The message says what
 sets the size of the grids (the charge, or the scan) and what to do.
 
-The memory of `full_bem` (~0.6 GB) and `zero_order_fft` (~1 GB) does not depend on
+The memory of `full_bem` (~0.5 GB per worker) and `zero_order_fft` (~1 GB) does not depend on
 it. With a charge raster much wider than the scan, crop it for the FFT methods, or use
 `full_bem`. Cropping drops the charge beyond the crop: with the cone, the charge between
 1 and 4 µm from the tip gave up to 17 % of the AM roughness effect for a random charge

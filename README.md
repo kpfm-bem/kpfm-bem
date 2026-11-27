@@ -52,10 +52,10 @@ the origin. The default case of the [tutorial](docs/manual/tutorial.md) is a
 
 | `SOLUTION_METHOD` | what it is | typical cost |
 |---|---|---|
-| `full_bem` (default) | full BEM at every tip position | ~0.5–2 s per point and core |
+| `full_bem` (default) | full BEM at every tip position | ~0.7–1.1 s per point and core in an image (256 × 256: 3.5–5 h on 4 cores) |
 | `zero_order_fft` | the flat film only (no topography, $V_\mathrm{rough} = V_B$); whole image at once by FFT | 256 × 256 image in a few seconds |
-| `first_order_fft` | first order in h(x, y); whole image at once by FFT correlations | 256 × 256 image in ~4 min (~2 min with a sphere tip) |
-| `second_order_fft` | first plus second order, local windows | 256 × 256 image in ~40–55 min |
+| `first_order_fft` | first order in h(x, y); whole image at once by FFT correlations | 256 × 256 image in ~3 min (~1.5 min with a sphere tip) |
+| `second_order_fft` | first plus second order, local windows | 256 × 256 image in ~40–56 min |
 | `first_order_real_space` | the first order point by point (validation) | like `full_bem` |
 
 The perturbative methods are accurate when the topography is small compared with

@@ -140,8 +140,7 @@ class FFTKernels:
         self.TF = TF; self.delta = d = float(delta_m)
         f = TF.film; eps = f.eps; e0 = EPS0
         self.R = TF.mesh_opts["domain_radius_nm"]*NM
-        self.Klin = int(np.ceil(float(TF.cfg["bem_rough_outer_nm"])*NM/d))
-        self.Ktip = int(np.ceil(K_tip_nm*NM/d))
+        self.Klin, self.Ktip = self.sizes(TF.cfg, d, K_tip_nm)
         U = _offsets(self.Klin, d); n = 2*self.Klin+1
         w = taper(TF, np.hypot(U[:, 0], U[:, 1]))
         Fk = [TF.F(k, U) for k in range(7)]
@@ -162,6 +161,11 @@ class FFTKernels:
         if verbose:
             print(f"FFT kernels: K_lin {n}x{n}, K_tip {2*self.Ktip+1}^2, {TF.sys[3]['nt']} panels, "
                   f"{time.perf_counter()-t0:.1f} s", flush=True)
+
+    @staticmethod
+    def sizes(cfg, delta_m, K_tip_nm=150.0):
+        """Half widths in nodes of the topography kernel (BEM_ROUGH_OUTER_NM) and of the tip kernel."""
+        return (int(np.ceil(float(cfg["bem_rough_outer_nm"])*NM/delta_m)), int(np.ceil(K_tip_nm*NM/delta_m)))
 
     # ---- radial functions of |r_q - r_s|: P (the -h_p part) and phi_1 (flat signal)
     def _radial_tables(self):
@@ -463,7 +467,7 @@ def run_image(points_nm, cfg, physics, spline, pixel_nm, origin_m, charge_ctx, v
         d, stride = lat; mg = 0
         xc0 = float(pts[:, 0].min()); yc0 = float(pts[:, 1].min())
     TF = fo.TipFrame(cfg, physics, pixel_nm, origin_m)
-    KR = FFTKernels(TF, d*NM, verbose=verbose)
+    Klin, Ktip = FFTKernels.sizes(cfg, d*NM)
     ix0 = int(np.floor((pts[:, 0].min()-xc0)/d))-mg; ix1 = int(np.ceil((pts[:, 0].max()-xc0)/d))+mg
     iy0 = int(np.floor((pts[:, 1].min()-yc0)/d))-mg; iy1 = int(np.ceil((pts[:, 1].max()-yc0)/d))+mg
     # at least 4 nodes per axis for the cubic interpolation (a line of points, a single point)
@@ -480,11 +484,10 @@ def run_image(points_nm, cfg, physics, spline, pixel_nm, origin_m, charge_ctx, v
     # charge extent (cells with non-negligible density) on a coarse probe
     cells = fo.charge_cells(charge_ctx, cfg, cell_nm=max(d, 1.0))
     cx = cells["xy"][:, 0]/NM; cy = cells["xy"][:, 1]/NM
-    flat_kernels(KR, physics, cfg["flat_cache_offsets_nm"], int(cfg["flat_cache_poly_degree"]))
     # master grid: the scan nodes with max(K_lin, K_tip) nodes around them (topography terms)
     # and the box of the charge (node units relative to scan node [0, 0]); the long-range charge
     # terms are convolutions from the charge box, so no margin of the size of the charge reach
-    Mn = max(KR.Klin, KR.Ktip); cm = int(np.ceil(max(d, 1.0)/d))+1
+    Mn = max(Klin, Ktip); cm = int(np.ceil(max(d, 1.0)/d))+1
     if len(cx):
         cbx = (int(np.floor((cx.min()-xs[0])/d))-cm, int(np.ceil((cx.max()-xs[0])/d))+cm)
         cby = (int(np.floor((cy.min()-ys[0])/d))-cm, int(np.ceil((cy.max()-ys[0])/d))+cm)
@@ -493,13 +496,27 @@ def run_image(points_nm, cfg, physics, spline, pixel_nm, origin_m, charge_ctx, v
     lox = min(-Mn, cbx[0]); hix = max(nx-1+Mn, cbx[1]); loy = min(-Mn, cby[0]); hiy = max(ny-1+Mn, cby[1])
     origin = (-loy, -lox)
     gx = xs[0]+np.arange(lox, hix+1)*d; gy = ys[0]+np.arange(loy, hiy+1)*d
-    # memory, before the grids are allocated: ~700 bytes per master node (measured 0.6-1.1 kB) and the
-    # induced-charge kernels, which cover the charge box (second_order_fft.InducedOnGrid)
+    # memory, before the kernels and the grids: ~700 bytes per master node (measured 0.6-1.1 kB) and the
+    # induced-charge kernels, which cover the grid (second_order_fft.InducedOnGrid)
     from kpfm_bem.methods.second_order_fft import InducedOnGrid
     from kpfm_bem.runtime import check_memory
     Kf, lev, _ = InducedOnGrid.levels_for(d*NM, max(len(gx), len(gy)))
-    check_memory(700.0*len(gx)*len(gy)+InducedOnGrid.bytes_needed(KR.nt, 3, Kf, lev),
-                 f"the FFT grids ({len(gx)} x {len(gy)} nodes of {d:g} nm, set by the charge raster)")
+    by_charge = cbx[0] < -Mn or cbx[1] > nx-1+Mn or cby[0] < -Mn or cby[1] > ny-1+Mn
+    if by_charge:
+        what = (f"the FFT grids ({len(gx)} x {len(gy)} nodes of {d:g} nm, set by the extent of the charge, "
+                f"{cx.max()-cx.min():.0f} x {cy.max()-cy.min():.0f} nm)")
+        advice = ("Crop the charge raster around the scan (CHARGE_FILE, CHARGE_FILE_LX_NM / CHARGE_FILE_LY_NM), "
+                  "free memory, or use SOLUTION_METHOD = \"full_bem\", whose memory does not depend on the charge "
+                  "extent (user manual, section 8).")
+    else:
+        what = (f"the FFT grids ({len(gx)} x {len(gy)} nodes of {d:g} nm: the scan, "
+                f"{xs[-1]-xs[0]:.0f} x {ys[-1]-ys[0]:.0f} nm, and BEM_ROUGH_OUTER_NM = {Klin*d:.0f} nm around it)")
+        advice = ("Free memory (close other programs), scan a smaller area, or use SOLUTION_METHOD = \"full_bem\", "
+                  "whose memory does not depend on the scan size (user manual, section 8).")
+    check_memory(700.0*len(gx)*len(gy)+InducedOnGrid.bytes_needed(TF.sys[3]["nt"], 3, Kf, lev),
+                 what, advice)
+    KR = FFTKernels(TF, d*NM, verbose=verbose)
+    flat_kernels(KR, physics, cfg["flat_cache_offsets_nm"], int(cfg["flat_cache_poly_degree"]))
     h = np.zeros((len(gy), len(gx))); q = np.zeros_like(h)
     lim = KR.Klin*d+d
     jx = np.where((gx >= xs[0]-lim) & (gx <= xs[-1]+lim))[0]; jy = np.where((gy >= ys[0]-lim) & (gy <= ys[-1]+lim))[0]

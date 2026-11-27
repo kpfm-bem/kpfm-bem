@@ -105,3 +105,16 @@ def test_auto_sample_radius_with_a_charge_raster():
     assert r("sphere_cone", 1120.0, 15000.0) == pytest.approx(1.5*8060.0*2**0.5)
     assert r("sphere_cone", 60000.0) == 40000.0
     assert r("sphere_cone", 60000.0, charge="gaussian") == 10000.0
+
+
+def test_config_file_with_bom_and_syntax_errors(tmp_path):
+    """A file saved as "UTF-8 with BOM" (Windows PowerShell 5.1) loads; a syntax error is a ConfigError."""
+    f = tmp_path/"CONFIG_BOM.py"
+    f.write_bytes("﻿GAP_NM = 5.0  # á\n".encode("utf-8"))
+    assert load_config(f).settings()["gap_nm"] == 5.0
+    f.write_text("GAP_NM = (5.0\n", encoding="utf-8")
+    with pytest.raises(ConfigError, match="line 1"):
+        load_config(f)
+    f.write_bytes(b"GAP_NM = 5.0  # \xe1\n")                      # latin-1
+    with pytest.raises(ConfigError, match="UTF-8"):
+        load_config(f)

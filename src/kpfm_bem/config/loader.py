@@ -44,7 +44,13 @@ def user_cache_dir():
 
 def _read(path):
     ns = {"__file__": str(path), "__name__": "kpfm_bem_config"}
-    code = compile(Path(path).read_text(encoding="utf-8"), str(path), "exec")
+    # utf-8-sig: also files saved "UTF-8 with BOM" (Windows PowerShell 5.1, some editors)
+    try:
+        code = compile(Path(path).read_text(encoding="utf-8-sig"), str(path), "exec")
+    except SyntaxError as e:
+        raise ConfigError(f"{path}, line {e.lineno}: {e.msg}" + (f"\n  {e.text.strip()}" if e.text else "")) from None
+    except UnicodeDecodeError as e:
+        raise ConfigError(f"{path}: not a UTF-8 text file ({e.reason} at byte {e.start}); save it as UTF-8") from None
     exec(code, ns)
     return {k: v for k, v in ns.items() if k.isupper() and not k.startswith("_")}
 

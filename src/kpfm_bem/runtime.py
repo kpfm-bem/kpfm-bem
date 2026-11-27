@@ -91,15 +91,16 @@ def sigterm_as_exit():
         signal.signal(signal.SIGTERM, old)
 
 
-def check_memory(need_bytes, what):
-    """Stop with a clear message, before allocating, when need_bytes exceeds the memory available now
-    (instead of swapping the computer to a halt or being killed by the system)."""
+def check_memory(need_bytes, what, advice=None):
+    """Stop with a clear message, before allocating, when need_bytes exceeds 90 % of the memory available
+    now (instead of swapping the computer to a halt or being killed by the system)."""
     avail = available_memory_bytes()
     if need_bytes > 0.9*avail:
         raise MemoryError(
-            f"{what} need ~{need_bytes/1e9:.0f} GB and only {avail/1e9:.0f} GB are available. Crop the charge "
-            "raster around the scan (CHARGE_FILE, CHARGE_FILE_LX_NM / CHARGE_FILE_LY_NM) or use SOLUTION_METHOD = "
-            "\"full_bem\", whose memory does not depend on the raster size (user manual, section 8).")
+            f"{what} need ~{need_bytes/1e9:.1f} GB, more than 90 % of the {avail/1e9:.1f} GB available now. "
+            + (advice or "Crop the charge raster around the scan (CHARGE_FILE, CHARGE_FILE_LX_NM / CHARGE_FILE_LY_NM), "
+               "free memory, or use SOLUTION_METHOD = \"full_bem\", whose memory does not depend on the raster size "
+               "(user manual, section 8)."))
 
 
 def available_memory_bytes(default=16e9):

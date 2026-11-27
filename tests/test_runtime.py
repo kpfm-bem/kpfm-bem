@@ -106,7 +106,7 @@ def test_memory_check(monkeypatch):
     from kpfm_bem import runtime
     monkeypatch.setattr(runtime, "available_memory_bytes", lambda: 16e9)
     runtime.check_memory(10e9, "x")
-    with pytest.raises(MemoryError, match="need ~43 GB and only 16 GB"):
+    with pytest.raises(MemoryError, match=r"need ~43.0 GB, more than 90 % of the 16.0 GB"):
         runtime.check_memory(43e9, "the FFT grids")
 
 

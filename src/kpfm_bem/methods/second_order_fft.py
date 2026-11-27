@@ -316,7 +316,8 @@ class InducedOnGrid:
         self.Kf, levels, two = self.levels_for(d, extent_nodes, r2_nm, coarse_nm, r3_nm, r4_nm, coarse2_nm)
         need = self.bytes_needed(max(s["nt"] for s in TF.sys), len(W), self.Kf, levels)
         from kpfm_bem.runtime import check_memory
-        check_memory(need, "the induced-charge kernels of the FFT methods (they cover the whole charge raster)")
+        check_memory(need, f"the induced-charge kernels of the FFT methods (they cover the FFT grid, "
+                           f"{self.extent_nodes} x {self.extent_nodes} nodes of {d/NM:g} nm)")
         Uf = np.ascontiguousarray(_offsets(self.Kf, d))
         chi_f = _smooth_cut(np.hypot(Uf[:, 0], Uf[:, 1]), r1_nm*NM, r2_nm*NM)
         # far levels: (cell size in nodes, offset radius in cells, weight of the offsets)

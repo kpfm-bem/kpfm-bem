@@ -496,8 +496,12 @@ def run_image(points_nm, cfg, physics, spline, pixel_nm, origin_m, charge_ctx, v
     lox = min(-Mn, cbx[0]); hix = max(nx-1+Mn, cbx[1]); loy = min(-Mn, cby[0]); hiy = max(ny-1+Mn, cby[1])
     origin = (-loy, -lox)
     gx = xs[0]+np.arange(lox, hix+1)*d; gy = ys[0]+np.arange(loy, hiy+1)*d
-    # memory, before the kernels and the grids: ~700 bytes per master node (measured 0.6-1.1 kB) and the
-    # induced-charge kernels, which cover the grid (second_order_fft.InducedOnGrid)
+    # memory, before the kernels and the grids: ~700 bytes per master node, 1.5 times the estimate of the
+    # induced-charge kernels (second_order_fft.InducedOnGrid: its construction plus what stays alive) and
+    # ~1 kB per node of the scan box with its margin (topography terms).  Measured peaks: tutorial case
+    # (21 x 21 points, 901^2 nodes) 2.95 / 6.4 GB for sphere / cone, estimated 3.6 / 7.4 GB; realistic case
+    # (256^2 points, 1125^2 nodes) 4.2 / 8.2 GB, estimated 4.5 / 8.4 GB; 17-point profile on 2 / 8 um
+    # charge rasters (2 nm grid, cone) 6 / 43 GB, about 6.2 / 58 GB by this formula
     from kpfm_bem.methods.second_order_fft import InducedOnGrid
     from kpfm_bem.runtime import check_memory
     Kf, lev, _ = InducedOnGrid.levels_for(d*NM, max(len(gx), len(gy)))
@@ -513,7 +517,8 @@ def run_image(points_nm, cfg, physics, spline, pixel_nm, origin_m, charge_ctx, v
                 f"{xs[-1]-xs[0]:.0f} x {ys[-1]-ys[0]:.0f} nm, and BEM_ROUGH_OUTER_NM = {Klin*d:.0f} nm around it)")
         advice = ("Free memory (close other programs), scan a smaller area, or use SOLUTION_METHOD = \"full_bem\", "
                   "whose memory does not depend on the scan size (user manual, section 8).")
-    check_memory(700.0*len(gx)*len(gy)+InducedOnGrid.bytes_needed(TF.sys[3]["nt"], 3, Kf, lev),
+    n_scan = (nx+2*Mn)*(ny+2*Mn)
+    check_memory(700.0*len(gx)*len(gy)+1.5*InducedOnGrid.bytes_needed(TF.sys[3]["nt"], 3, Kf, lev)+1000.0*n_scan,
                  what, advice)
     KR = FFTKernels(TF, d*NM, verbose=verbose)
     flat_kernels(KR, physics, cfg["flat_cache_offsets_nm"], int(cfg["flat_cache_poly_degree"]))

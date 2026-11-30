@@ -105,14 +105,16 @@ part of a name, for example `kpfm-bem options CHARGE`.
 
 ## 3. The example case
 
-Without changes, `CONFIG_BASIC.py` describes:
+Without changes, `CONFIG_BASIC.py` describes the case below. The options of the
+topography, the charge and the image window are set to this example (they are marked
+`# example case` in the file); all the others keep their defaults.
 
 | | |
 |---|---|
 | film | 750 nm thick, $\varepsilon_r$ = 4.1, on a grounded electrode |
 | tip | sphere of radius 15 nm with a 15° cone 10 µm long (`TIP_GEOMETRY = 'sphere_cone'`), 7 nm above the surface below it |
-| topography | two Gaussian bumps (`SURFACE_TYPE = 'double_bump'`) of 3 and 2.4 nm, width 15 nm, at (−70, 0) and (90, 30) nm, on a 1000 × 1000 nm raster |
-| charge | a Gaussian of width 15 nm and peak density 2 × 10⁻⁴ C/m² at the origin (`CHARGE_TYPE = 'gaussian'`) |
+| topography | two Gaussian bumps (`SURFACE_TYPE = 'composite'`, `SURFACE_COMPONENTS`), 3 and 2.4 nm high and 15 and 12 nm wide, at (−35, 0) and (45, 15) nm, on a 1000 × 1000 nm raster |
+| charge | a Gaussian of width 20 nm and peak density 7.65 × 10⁻⁴ C/m² at the origin, 12 elementary charges in total (`CHARGE_TYPE = 'gaussian'`) |
 | measurement | AM and FM (`KPFM_MODE = 'BOTH'`) |
 | method | full BEM (`SOLUTION_METHOD = 'full_bem'`) |
 
@@ -141,15 +143,15 @@ This computes $V_\mathrm{KPFM}$ at 151 points from (−100, 0) to (100, 0) nm (s
 `PROFILE_START_NM`, `PROFILE_END_NM`, `PROFILE_N_POINTS`). It takes about 1 min:
 
 ```
-[   1/151] point    0  runtime=3.97s  ETA~...
-[   2/151] point    1  runtime=3.97s  ETA~...
+[   1/151] point    0  runtime=4.43s  ETA~...
+[   2/151] point    3  runtime=4.48s  ETA~...
 ...
 Full BEM profile finished
 Results: .../mycase/outputs/profile
-Wall time: 58.9 s
+Wall time: 63.3 s
 ```
 
-The first point of each worker is slower (here 4.0 s, against 1.4 s for the
+The first point of each worker is slower (here 4.4 s, against 1.5 s for the
 others), because it prepares the meshes of the flat references. The very first run
 is slower still, because Numba compiles the numerical kernels. The first time a
 given film, tip and gap are used,
@@ -181,18 +183,20 @@ The main entries of `profile.npz` are:
 
 ![V_KPFM along the profile](../images/tutorial_profile_AM.png)
 
-$V_\mathrm{KPFM}$ peaks at 44 mV in AM and 127 mV in FM over the charge (s = 100 nm). On
-this scale the flat and rough curves almost coincide. The topography matters only
-near the bump at x = −70 nm (s = 30 nm):
+$V_\mathrm{KPFM}$ peaks at 248 mV in AM and 649 mV in FM over the charge (s = 100 nm). On
+this scale the flat and rough curves almost coincide. The topography matters near the
+bumps, on the flanks of the charge: the profile crosses the top of the first one at
+x = −35 nm (s = 65 nm) and passes 15 nm from the second, at x = 45 nm:
 
 ![Topography below the tip](../images/tutorial_profile_topography.png)
 ![Roughness effect](../images/tutorial_profile_roughness_AM.png)
 
-The roughness effect is below 1 mV here, under 1 % of the signal:
-- In AM it is negative over the bump: −0.21 mV on its top and −0.32 mV on the flank
-  that faces the charge.
-- In FM (`profile_roughness_FM.png`) it changes sign: +0.51 mV over the far flank
-  and −0.96 mV over the flank that faces the charge.
+The roughness effect reaches a few mV, about 2 % of the peak of the signal, well
+above the resolution of KPFM:
+- In AM it is negative over the first bump: −3.7 mV on its top and −5.4 mV on the
+  flank that faces the charge, with +2.8 mV beyond its far flank.
+- In FM (`profile_roughness_FM.png`) it has the opposite sign over the bump: +12.8 mV
+  on its top and +16.6 mV just beyond it, and −5.9 mV between the bump and the charge.
 
 The topography changes both the geometry of the tip–sample capacitor and the
 distance between the tip, which follows the topography, and the charge.
@@ -203,7 +207,7 @@ distance between the tip, which follows the topography, and the charge.
 kpfm-bem image CONFIG_BASIC.py
 ```
 
-This computes a 21 × 21 image over ±150 nm (`IMAGE_X_MIN_NM`, ...,
+This computes a 21 × 21 image over ±100 nm (`IMAGE_X_MIN_NM`, ...,
 `IMAGE_NX`, `IMAGE_NY`), 441 points, in about 3 min. The results go to
 `outputs/image/`:
 - `image.npz` holds 2D arrays `[ny, nx]` plus the axes `x_nm` and `y_nm`;
@@ -214,7 +218,7 @@ This computes a 21 × 21 image over ±150 nm (`IMAGE_X_MIN_NM`, ...,
 
 The figure in the README is the same case on a 101 × 101 image
 (`IMAGE_NX = IMAGE_NY = 101`, 10 201 points), in FM: about 13 min with
-`N_WORKERS = 32`.
+`N_WORKERS = 36`.
 
 The run time scales with the number of points. A 128 × 128 full-BEM image is
 about 40 times longer than this one, so for large images see
@@ -353,15 +357,15 @@ the tip radius. The example has 3 nm bumps under a 7 nm gap:
 
 | method | error of the roughness effect, AM | FM | time, 21 × 21 image |
 |---|---|---|---|
-| `first_order_fft` | 4.0 % | 4.0 % | 2.4 min |
-| `second_order_fft` | 1.2 % | 1.4 % | 5.8 min |
+| `first_order_fft` | 10.7 % | 2.9 % | 2.0 min |
+| `second_order_fft` | 0.4 % | 1.4 % | 5.5 min |
 
 The errors are against the full BEM, in % of the maximum of $V_\mathrm{rough} - V_B$. The
 full BEM took about 3 min for this image. The second order chooses the size of its
 local window by itself and reports it (here ±225 nm).
 
 These methods need much more memory than the full BEM, even for this small image:
-about 6.5 GB for `first_order_fft` with this tip (3 GB with a sphere) and 9 GB for
+about 6.5 GB for `first_order_fft` with this tip (3 GB with a sphere) and 10 GB for
 `second_order_fft`. Close other programs on a 16 GB computer. If the memory is not
 enough, the run stops after a few seconds with a message. The second order spends
 at most half of the free memory on its windows. With less memory it may stop at a
@@ -381,7 +385,7 @@ It computes only the flat film, with the same kernel as the $V_B$ of the full BE
 takes a few seconds: 5 s for this one, and also for 256 × 256 points over
 ±500 nm. `kpfm-bem convergence` with this method reports, in its row
 *expansion*, how much the topography would change $V_\mathrm{KPFM}$ (here
-0.13 mV in AM and 0.41 mV in FM, 0.3 % of the signal).
+5.1 mV in AM and 7.7 mV in FM at its points, 2.1 % and 1.2 % of the signal).
 
 ## 10. How accurate is the result?
 
@@ -404,12 +408,11 @@ It reports two tables:
 
 For the example case it takes about 2 minutes:
 - **Table A.** The changes of the roughness effect on $V_\mathrm{AM}$ and $V_\mathrm{FM}$
-  stay below 0.25 %, except for a larger rough zone around the tip, which changes
-  it by 0.5 % in AM and 0.2 % in FM. The column C (capacitance) changes more with
+  stay below 0.2 %, except for a finer sample mesh, which changes it by 0.3 % in AM
+  and 0.4 % in FM (0.016 and 0.03 mV). The column C (capacitance) changes more with
   the domain (2 %): C depends on the whole sample under the cone, and enters
   $V_\mathrm{KPFM}$ only through its derivatives, which the other columns check.
-  The AM effect is small here (0.13 mV at these points), so 0.5 % of it is 0.0007 mV.
-- **Table B.** $V_\mathrm{KPFM}$ itself changes by at most 0.001 % (0.0008 mV).
+- **Table B.** $V_\mathrm{KPFM}$ itself changes by at most 0.006 % (0.03 mV).
 
 If a row shows a change larger than you can accept, copy the corresponding
 option from `CONFIG_ADVANCED.py`, refine it, and check again.
@@ -420,7 +423,7 @@ real shape of the tip are often larger. `convergence` lists them at the end. The
 user manual discusses them in
 [Accuracy and how to check it](user_manual.md#6-accuracy-and-how-to-check-it).
 The tip matters most in AM: without the cone (`TIP_GEOMETRY = 'sphere'`) the AM
-peak would be 127 mV instead of 44 mV, and the FM peak 107 mV instead of 127 mV.
+peak would be 679 mV instead of 248 mV, and the FM peak 541 mV instead of 649 mV.
 
 ## 11. Next steps
 

@@ -33,9 +33,10 @@ from the charge and the contrast the topography adds to it.
 ![Effect of the topography on the FM signal over a Gaussian charge](docs/images/readme_image_roughness_FM.png)
 
 *Roughness effect on $V_\mathrm{KPFM}$ (FM), $V_\mathrm{rough} - V_B$, under a 15 nm tip with a 10 µm cone at a 7 nm gap. Two Gaussian bumps of 3 and
-2.4 nm sit at (−70, 0) and (90, 30) nm, and a Gaussian charge of 15 nm width at
-the origin. The default case of the [tutorial](docs/manual/tutorial.md) is a
-21 × 21 version of this image.*
+2.4 nm sit at (−35, 0) and (45, 15) nm, on the flanks of a Gaussian charge of 20 nm width
+and 12 elementary charges at the origin. The example case of the
+[tutorial](docs/manual/tutorial.md), written by `kpfm-bem init`, is a 21 × 21 version of
+this image.*
 
 ## Model
 

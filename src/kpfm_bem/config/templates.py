@@ -11,12 +11,14 @@ HEADER = {
 
 Run with, for example:
     kpfm-bem image CONFIG_BASIC.py
-Every option not set here takes its default.  CONFIG_ADVANCED.py (also written by
-`kpfm-bem init`) lists all the options, including those that trade accuracy for speed;
-any of them can be copied into this file.  Relative paths are relative to this file.
+The options marked "example case" are set to the example of the tutorial instead of
+their defaults.  Every option not set here takes its default.  CONFIG_ADVANCED.py (also
+written by `kpfm-bem init`) lists all the options, including those that trade accuracy for
+speed; any of them can be copied into this file.  Relative paths are relative to this file.
 """
 ''',
-    "advanced": '''"""kpfm-bem configuration: all the options, with their defaults.
+    "advanced": '''"""kpfm-bem configuration: all the options, with their defaults, except those
+marked "example case", which describe the example of the tutorial.
 
 Run with, for example:
     kpfm-bem image CONFIG_ADVANCED.py
@@ -26,6 +28,27 @@ to check it".  Relative paths are relative to this file.
 """
 ''',
 }
+
+
+# The example case of the tutorial and of the paper (Example 1): two Gaussian bumps on the flanks
+# of a Gaussian charge of 12 elementary charges (2 pi s^2 sigma0 with s = 20 nm), image over +-100 nm.
+EXAMPLE = {
+    "SURFACE_TYPE": "composite",
+    "SURFACE_COMPONENTS": [
+        {"type": "gaussian_bump", "amplitude_nm": 3.0, "scale_nm": 15.0, "center_x_nm": -35.0, "center_y_nm": 0.0},
+        {"type": "gaussian_bump", "amplitude_nm": 2.4, "scale_nm": 12.0, "center_x_nm": 45.0, "center_y_nm": 15.0},
+    ],
+    "CHARGE_SCALE_NM": 20.0,
+    "SIGMA0_C_M2": 7.65e-4,
+    "IMAGE_X_MIN_NM": -100.0, "IMAGE_X_MAX_NM": 100.0, "IMAGE_Y_MIN_NM": -100.0, "IMAGE_Y_MAX_NM": 100.0,
+}
+NOTES = {"SIGMA0_C_M2": "12 elementary charges in total, 2 pi s^2 sigma0", "SURFACE_TYPE": "two bumps, see SURFACE_COMPONENTS"}
+
+
+def _value(name, v):
+    if isinstance(v, list):
+        return f"{name} = [\n" + "".join(f"    {x!r},\n" for x in v) + "]"
+    return f"{name} = {v!r}"
 
 
 def template_text(level):
@@ -43,7 +66,12 @@ def template_text(level):
         doc = option_doc(o)
         if doc:
             lines += [f"# {t}" for t in doc.split("\n")]
-        lines.append(f"{o.name} = {o.default!r}")
+        if o.name in EXAMPLE:
+            note = f": {NOTES[o.name]}" if o.name in NOTES else ""
+            lines.append(f"# example case{note} (default: {o.default!r})")
+            lines.append(_value(o.name, EXAMPLE[o.name]))
+        else:
+            lines.append(f"{o.name} = {o.default!r}")
     return "\n".join(lines) + "\n"
 
 

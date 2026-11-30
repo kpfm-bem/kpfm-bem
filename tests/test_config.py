@@ -6,7 +6,7 @@ import pytest
 
 from kpfm_bem.config import ConfigError, load_config
 from kpfm_bem.config.schema import all_options
-from kpfm_bem.config.templates import template_text, write_templates
+from kpfm_bem.config.templates import EXAMPLE, template_text, write_templates
 
 
 def _settings(C):
@@ -23,9 +23,10 @@ def test_defaults_load():
 
 
 def test_templates_are_interchangeable(tmp_path):
-    """CONFIG_BASIC.py and CONFIG_ADVANCED.py as written by `kpfm-bem init` both give the defaults."""
+    """CONFIG_BASIC.py and CONFIG_ADVANCED.py as written by `kpfm-bem init` both give the defaults,
+    except the options of the example case."""
     basic, advanced = write_templates(tmp_path)
-    ref = _settings(load_config())
+    ref = _settings(load_config(**{k.lower(): v for k, v in EXAMPLE.items()}))
     assert _settings(load_config(basic)) == ref
     assert _settings(load_config(advanced)) == ref
 

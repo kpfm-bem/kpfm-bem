@@ -495,13 +495,17 @@ $$\delta C = \int f\,(\varepsilon-\varepsilon_0)\,(|\mathbf E_{\mathrm{tip},\par
 The signals need the derivatives of these changes with respect to the tip height.
 They are computed at the 7 tip heights $d + k\,\Delta$, $k = -3, \dots, 3$, with
 $\Delta = 0.08\,d$ ($\delta u_{1,k}$, $\delta C_k$), and differentiated with the 7-point
-stencils $D_1$ (first derivative) and $D_2$ (second derivative), as in section 2
-[10]. The quotient rule, to first order, then gives
+stencils of the first and second derivative, as in section 2 [10]. These give
+$\mathcal D_m$, the derivative that defines each signal, $\mathcal D_\mathrm{AM} = \partial_{z_\mathrm{tip}}$
+and $\mathcal D_\mathrm{FM} = \partial^2_{z_\mathrm{tip}}$, so that
+$V_m - V_\mathrm{CPD} = \mathcal D_m u_1/\mathcal D_m C$. Expanding the quotient in
+powers of $f$, with the superscript $(n)$ for the order ($u_1^{(1)} = \delta u_1$,
+$C^{(1)} = \delta C$), the first order is
 
-$$\delta V_\mathrm{AM} = \frac{D_1\,\delta u_1}{C'} - V_{0,\mathrm{AM}}\,\frac{D_1\,\delta C}{C'}, \qquad
-\delta V_\mathrm{FM} = \frac{D_2\,\delta u_1}{C''} - V_{0,\mathrm{FM}}\,\frac{D_2\,\delta C}{C''},$$
+$$V_m^{(1)} = \frac{\mathcal D_m u_1^{(1)} - V_m^{(0)}\,\mathcal D_m C^{(1)}}{\mathcal D_m C^{(0)}}, \qquad m = \mathrm{AM}, \mathrm{FM},$$
 
-with $V_0$ the flat-film signal (without $V_\mathrm{CPD}$). Both parts
+with $V_m^{(0)}$ the flat-film signal (without $V_\mathrm{CPD}$) and
+$\mathcal D_m C^{(0)}$ the flat $C'$ or $C''$. Both parts
 of $f$ ($w\,h$ and $-h_p$) are integrated with the same discretization, as in the
 pair of the full BEM. Separating $-h_p$ with an axisymmetric response instead gave
 errors of up to 9 % in $C''$.
@@ -513,8 +517,10 @@ the surface form of the second shape derivative [13], derived in [19]:
   a dipole layer $j_1 = -f\,[\partial_z\phi_0]$.
 - Their fields in the flat system (film plus grounded tip) give the second-order
   terms through a bilinear form $R[f;\phi]$.
-- The quotient is expanded order by order:
-  $V^{(2)} = (N_2 - D_1 V_1 - D_2 V_0)/D_0$.
+- With $u_1^{(2)}$ and $C^{(2)}$ these second-order changes, the next order of the
+  quotient is
+
+  $$V_m^{(2)} = \frac{\mathcal D_m u_1^{(2)} - V_m^{(1)}\,\mathcal D_m C^{(1)} - V_m^{(0)}\,\mathcal D_m C^{(2)}}{\mathcal D_m C^{(0)}}.$$
 
 **Tests.** The perturbative methods were tested in the following way:
 - *First order.* A single pixel of the surface is raised and lowered, and the
@@ -607,15 +613,15 @@ sub-samples per cell). The integrals of section 5.1 are split into four parts:
   cells far from it. They are compressed with the singular value decomposition (SVD) [10]: the
   kernel, a matrix (tip panel × grid node), is written as a short sum of products of a
   function of the panel and a function of the node, keeping only the terms above a tolerance.
-- *Flat signal $V_0$.* The formulas of $\delta V$ contain $V_0$, the flat-film signal of
+- *Flat signal $V_m^{(0)}$.* The formulas of $V_m^{(1)}$ and $V_m^{(2)}$ contain $V_m^{(0)}$, the flat-film signal of
   the charge. It is the sum, over the charge, of the signal $\phi_1(r)$ of a unit point
   charge at a distance $r$ from the tip axis. Since the flat system is axisymmetric, $\phi_1$
   depends on $r$ only. It is computed once, at the same ~180 distances, and interpolated;
-  its correlation with the charge gives $V_0$ at every scan point. By Green's reciprocity
+  its correlation with the charge gives $V_m^{(0)}$ at every scan point. By Green's reciprocity
   theorem [1], the charge that a unit point charge induces on the grounded tip equals minus
   the potential that the tip at 1 V creates at the position of the charge. $\phi_1$ is
   computed this way, with the same discrete flat system (tip mesh and matrix) as $C'$,
-  $C''$ and the tip field. It is done in this way because the two terms of $\delta V$
+  $C''$ and the tip field. It is done in this way because the two terms of $V_m^{(1)}$
   cancel to a large extent, so that a small error in $\phi_1$ becomes a large error in the
   effect. An earlier $\phi_1$, computed with the deep images of the film lumped at a
   single point of the tip, was accurate for a sphere, but with a 10 µm cone it gave errors

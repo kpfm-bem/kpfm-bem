@@ -36,11 +36,12 @@ described in the [technical notes](../technical_notes.md).
   film, the plane $z = t$, so $h = 0$ is the mean surface, not the electrode. (For
   the analytic surfaces of [section 1.4](#14-topography), $t$ is the thickness far
   from their features.)
-- The film carries a **surface charge** of density $\sigma(x, y)$ on that upper
-  surface.
+- The film carries a **surface charge** of density $\sigma_p(x, y)$ on that upper
+  surface, per unit of projected area (see *Projected or surface density* in
+  [section 1.5](#15-charge)).
 - Above the film is vacuum (or air), of permittivity $\varepsilon_0$.
 - The **tip** is a conducting body of revolution with a vertical axis. Over the
-  scan point $r_s = (x_s, y_s)$, its apex is at $z = t + h(r_s) + d$, where $d$ is
+  scan point $\mathbf r_\mathrm{tip} = (x_\mathrm{tip}, y_\mathrm{tip})$, its apex is at $z = t + h(\mathbf r_\mathrm{tip}) + d$, where $d$ is
   the gap (`GAP_NM`). The tip therefore follows the topography at a constant
   vertical gap $d$ above the surface point below it.
 
@@ -52,14 +53,18 @@ and capacitances in F (F/m, F/m² for the derivatives).
 For every tip position kpfm-bem returns the KPFM signal, the contact-potential
 compensation voltage, in the two usual detection modes:
 
-$$V_\mathrm{AM} = V_\mathrm{CPD} + \int \sigma(r)\,\frac{\partial \Phi(r)/\partial z_t}{\partial C/\partial z_t}\,dA, \qquad
-V_\mathrm{FM} = V_\mathrm{CPD} + \int \sigma(r)\,\frac{\partial^2 \Phi(r)/\partial z_t^2}{\partial^2 C/\partial z_t^2}\,dA .$$
+$$V_\mathrm{AM} = V_\mathrm{CPD} + \int \sigma_p(\mathbf r)\,\frac{\partial \Phi(\mathbf r)/\partial z_\mathrm{tip}}{\partial C/\partial z_\mathrm{tip}}\,d^2r, \qquad
+V_\mathrm{FM} = V_\mathrm{CPD} + \int \sigma_p(\mathbf r)\,\frac{\partial^2 \Phi(\mathbf r)/\partial z_\mathrm{tip}^2}{\partial^2 C/\partial z_\mathrm{tip}^2}\,d^2r .$$
 
 Here:
-- $\Phi(r)$ is the potential at the point $r$ of the sample surface when the tip is
+- $\Phi(\mathbf r)$ is the potential at the point $\mathbf r$ of the sample surface when the tip is
   at 1 V, with the electrode grounded and no charge on the sample;
 - $C$ is the tip–sample capacitance;
-- $z_t$ is the vertical position of the tip;
+- $z_\mathrm{tip}$ is the vertical position of the tip;
+- the fractions are the **response kernels** $\omega_\mathrm{AM}(\mathbf r_\mathrm{tip}, \mathbf r)$ and
+  $\omega_\mathrm{FM}(\mathbf r_\mathrm{tip}, \mathbf r)$, the weights of the charge at $\mathbf r$ in the signal
+  at the tip position $\mathbf r_\mathrm{tip}$. They depend on the tip, the film and the topography,
+  not on the charge;
 - $V_\mathrm{CPD}$ is the contact potential difference (`V_CPD_V`).
 
 AM (amplitude modulation) detects the force, and FM (frequency modulation) its
@@ -73,11 +78,11 @@ Every result comes in two versions:
 | | meaning |
 |---|---|
 | $V_B$ | the flat film (uniform thickness $t$, $h = 0$ everywhere), same charge, tip at the gap $d$ |
-| $V_\mathrm{rough}$ | the real, rough film, tip at $h(r_s) + d$ |
+| $V_\mathrm{rough}$ | the real, rough film, tip at $h(\mathbf r_\mathrm{tip}) + d$ |
 
 The **roughness effect** $V_\mathrm{rough} - V_B$ is the contrast that the
 topography adds to the contrast of the charge. The capacitance $C$ and its
-derivatives $C' = \partial C/\partial z_t$ and $C'' = \partial^2 C/\partial z_t^2$
+derivatives $C' = \partial C/\partial z_\mathrm{tip}$ and $C'' = \partial^2 C/\partial z_\mathrm{tip}^2$
 are given for both, as well.
 
 ### 1.3 The tip
@@ -205,10 +210,10 @@ The centre is (`CHARGE_X_NM`, `CHARGE_Y_NM`).
   density means on a rough surface:
   - `"projected"` (default): charge per unit of projected area, the area of the
     $(x, y)$ plane, as a raster gives it. The rough film carries the charge
-    $\sigma\,dx\,dy$ over each element $dx\,dy$.
-  - `"surface"`: charge per unit of area of the actual surface. The program
+    $\sigma_p\,dx\,dy$ over each element $dx\,dy$.
+  - `"surface"`: charge per unit of area of the actual surface, $\sigma_S$. The program
     converts it once to the projected density
-    $\sigma_p = \sigma\sqrt{1+|\nabla h|^2}$, with the gradient of the measured
+    $\sigma_p = \sigma_S\sqrt{1+|\nabla h|^2}$, with the gradient of the measured
     topography, so the film carries slightly more charge where the surface is
     inclined.
 
@@ -373,8 +378,8 @@ name.
 
 ### Saved kernels
 
-The full BEM can save the response kernels $K(r)$ of chosen points, the functions
-that multiply $\sigma$ in [section 1.2](#12-what-is-computed). Set
+The full BEM can save the response kernels $\omega_m(\mathbf r_\mathrm{tip}, \mathbf r)$ of chosen points, the functions
+that multiply $\sigma_p$ in [section 1.2](#12-what-is-computed). Set
 `SAVE_POINT_KERNELS = True` and give the point indices in `SAVE_KERNEL_INDICES`
 (or `SPECTROSCOPY_SAVE_KERNEL_INDICES`). The arrays `AM_KB`, `AM_Krough`,
 `FM_KB` and `FM_Krough` are stored in the checkpoint file of each point, on the
@@ -403,7 +408,7 @@ approximation:
 
 $$V_\mathrm{rough} = V_B + [V_A(h_p) - V_A(0)] + \Delta V_\mathrm{pair} .$$
 
-- $V_A(h_p)$ is the flat film at the local height $h_p = h(r_s)$ under the tip. It
+- $V_A(h_p)$ is the flat film at the local height $h_p = h(\mathbf r_\mathrm{tip})$ under the tip. It
   comes from the axisymmetric solver, through a cache that is a polynomial in the
   height (`FLAT_CACHE_*`).
 - $\Delta V_\mathrm{pair}$ is the difference between the rough sample and that

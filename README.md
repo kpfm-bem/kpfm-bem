@@ -18,13 +18,13 @@ film alone (no topography) takes seconds for any image.
 
 ## What it computes
 
-For each tip position $r_s$ on a profile, an image or a vertical (gap) spectroscopy,
+For each tip position $\mathbf r_\mathrm{tip}$ on a profile, an image or a vertical (gap) spectroscopy,
 kpfm-bem returns:
 
 | quantity | meaning |
 |---|---|
 | `VB_AM_V`, `VB_FM_V` | $V_\mathrm{KPFM}$ over the **flat** film (uniform thickness t, h = 0), the same charge |
-| `Vrough_AM_V`, `Vrough_FM_V` | $V_\mathrm{KPFM}$ over the **rough** film, tip at $h(r_s)$ + gap |
+| `Vrough_AM_V`, `Vrough_FM_V` | $V_\mathrm{KPFM}$ over the **rough** film, tip at $h(\mathbf r_\mathrm{tip})$ + gap |
 | `C_*`, `Cprime_*`, `Csecond_*` | tip–sample capacitance and its first and second derivatives along the tip axis, flat and rough |
 
 The roughness effect is `Vrough − VB`. It tells apart the contrast that comes

@@ -30,7 +30,7 @@ adsorbates [3, 4]. The measured potential, however, is not a local quantity. It 
 a weighted average over a region of the size of the tip and of the tip–sample
 distance, set by the geometry of the tip, of the dielectric film and of the
 substrate. To give the measurements a quantitative value, for example to obtain
-the surface charge density $\sigma(x, y)$ from a map $V_\mathrm{KPFM}(x, y)$, this
+the surface charge density $\sigma_p(x, y)$ from a map $V_\mathrm{KPFM}(x, y)$, this
 average has to be computed.
 
 For flat samples this is well established: the signal is the convolution of the
@@ -52,9 +52,9 @@ itself, and contact and rubbing change it, the two contributions to the signal
 appear together, and separating them requires a model that includes both.
 
 kpfm-bem computes $V_\mathrm{KPFM}$ in AM and FM detection for a given topography
-$h(x, y)$ and charge $\sigma(x, y)$: with a full boundary-element solution, and
+$h(x, y)$ and charge $\sigma_p(x, y)$: with a full boundary-element solution, and
 with faster expansions in the topography. It is meant as the forward model for
-quantitative KPFM and for the inverse problem, the recovery of $\sigma$ from
+quantitative KPFM and for the inverse problem, the recovery of $\sigma_p$ from
 $V_\mathrm{KPFM}$ and the topography.
 
 ---
@@ -80,7 +80,7 @@ rests on the following assumptions.
   sphere-and-cone of finite length.
 - **Charge only at the surface.** An insulating film has no mobile carriers, so no
   space charge forms in it. Injected or deposited charge stays trapped at, or very
-  near, the surface [5, 6]. The model represents it as a sheet $\sigma(x, y)$ on the
+  near, the surface [5, 6]. The model represents it as a sheet $\sigma_p(x, y)$ on the
   interface.
   - A charge trapped at a depth small compared with the tip–sample distance and the
     tip radius is described by the same sheet, to a good approximation.
@@ -102,44 +102,44 @@ rests on the following assumptions.
 - Its upper surface, the interface with the vacuum (permittivity $\varepsilon_0$),
   is $z = t + h(x, y)$. Here $t$ is the mean thickness and $h$ the topography,
   measured from the mean surface $h = 0$.
-- A surface charge of projected density $\sigma(x, y)$ lies on that interface.
+- A surface charge of projected density $\sigma_p(x, y)$ lies on that interface.
 - A conducting tip, a body of revolution with a vertical axis, has its apex at
   height $d$ (the gap) above the surface point below it: at
-  $z_t = t + h(r_s) + d$ over the scan position $r_s$.
+  $z_\mathrm{tip} = t + h(\mathbf r_\mathrm{tip}) + d$ over the scan position $\mathbf r_\mathrm{tip}$.
 
 **What is measured.** The KPFM controller nulls the electrostatic force (AM) or its
 vertical gradient (FM) at the modulation frequency [3, 4]. With the tip at bias $V$,
 the electrostatic energy of the system is quadratic in $V$ [1, §1.11, §4.7]. The
-term linear in $V$ comes from the interaction of the tip with $\sigma$. The
+term linear in $V$ comes from the interaction of the tip with $\sigma_p$. The
 compensation voltages are
 
-$$V_\mathrm{AM} = V_\mathrm{CPD} + \frac{\partial_{z_t} \int \sigma\,\Phi\,dA}{\partial_{z_t} C}, \qquad
-V_\mathrm{FM} = V_\mathrm{CPD} + \frac{\partial^2_{z_t} \int \sigma\,\Phi\,dA}{\partial^2_{z_t} C},$$
+$$V_\mathrm{AM} = V_\mathrm{CPD} + \frac{\partial_{z_\mathrm{tip}} \int \sigma_p\,\Phi\,d^2r}{\partial_{z_\mathrm{tip}} C}, \qquad
+V_\mathrm{FM} = V_\mathrm{CPD} + \frac{\partial^2_{z_\mathrm{tip}} \int \sigma_p\,\Phi\,d^2r}{\partial^2_{z_\mathrm{tip}} C},$$
 
 with $\Phi(r)$ the potential at the point $r$ of the sample surface when the tip is
 at 1 V, the electrode is grounded and there is no charge. By Green's reciprocity
-theorem [1, ch. 1], $-\int\sigma\Phi\,dA$ is the charge that $\sigma$ induces on the
+theorem [1, ch. 1], $-\int\sigma_p\Phi\,d^2r$ is the charge that $\sigma_p$ induces on the
 grounded tip. Both
-signals are therefore linear in $\sigma$:
+signals are therefore linear in $\sigma_p$:
 
-$$V_\mathrm{AM,FM} - V_\mathrm{CPD} = \int \sigma(r)\, K_\mathrm{AM,FM}(r; r_s)\, dA,$$
+$$V_m - V_\mathrm{CPD} = \int \sigma_p(\mathbf r)\, \omega_m(\mathbf r_\mathrm{tip}, \mathbf r)\, d^2r, \qquad m = \mathrm{AM}, \mathrm{FM},$$
 
-with response kernels $K$ that depend only on the geometry: the tip, the film and
+with response kernels (charge-weighting functions) $\omega_m$ that depend only on the geometry: the tip, the film and
 the topography. The program solves the *auxiliary problem* (tip at 1 V, no charge)
-and its derivatives in $z_t$, from which $C$, $C'$, $C''$ and $K$ follow, and then
-applies the kernels to $\sigma$.
+and its derivatives in $z_\mathrm{tip}$, from which $C$, $C'$, $C''$ and $\omega_m$ follow, and then
+applies the kernels to $\sigma_p$.
 
 **Two results.** Every tip position gives:
 - $V_B$, the flat film ($h = 0$ everywhere, tip at $t + d$), with the same projected
   charge;
-- $V_\mathrm{rough}$, the rough film, tip at $t + h(r_s) + d$.
+- $V_\mathrm{rough}$, the rough film, tip at $t + h(\mathbf r_\mathrm{tip}) + d$.
 
 The difference $V_\mathrm{rough} - V_B$ is the effect of the topography.
 
-**Charge convention.** $\sigma$ is the charge per unit of projected area
+**Charge convention.** $\sigma_p$ is the charge per unit of projected area
 (`CHARGE_DENSITY_REFERENCE = "projected"`). With `"surface"`, the input is per
 unit of actual area and is converted once to
-$\sigma_p = \sigma\sqrt{1+|\nabla h|^2}$, with the gradient of the real topography.
+$\sigma_p = \sigma_S\sqrt{1+|\nabla h|^2}$ ($\sigma_S$: charge per unit of actual area), with the gradient of the real topography.
 $V_B$ and $V_\mathrm{rough}$ then carry the same projected charge $\sigma_p$, so
 their difference is the effect of the geometry alone with both conventions.
 
@@ -213,13 +213,13 @@ their difference is the effect of the geometry alone with both conventions.
     which the unknown appears only inside the integral [2, 8].
 - The tip is a conductor, so no condition is needed inside it.
 
-**Kernels by the adjoint method.** The derivatives in $z_t$ are those of the
+**Kernels by the adjoint method.** The derivatives in $z_\mathrm{tip}$ are those of the
 *discrete* system with respect to a rigid vertical displacement of the tip. They
 are obtained analytically (3D solver) or from a 7-point finite difference [10] of the
 discrete system with frozen quadrature rules (axisymmetric solver). One transposed
 solve with the tip areas as right-hand side gives the kernels:
 
-$$K_\mathrm{AM} = -f_f\, y'/C', \qquad K_\mathrm{FM} = -f_f\, y''/C'', \qquad A_0^T y = (\text{tip areas}),$$
+$$\omega_\mathrm{AM} = -f_f\, y'/C', \qquad \omega_\mathrm{FM} = -f_f\, y''/C'', \qquad A_0^T y = (\text{tip areas}),$$
 
 with $f_f = 2/(1+\varepsilon_r)$ the transmission factor of a charge bound to the
 interface. A single LU factorization therefore gives $C$, $C'$, $C''$ and both
@@ -269,19 +269,19 @@ a layered-film solution by the method of fundamental solutions [15], the error i
 ≤ 0.02 % for $d/R$ between 0.47 and 0.01 (`kpfm-bem validate axisymmetric`).
 
 **Sum rule of the far kernel.** The signal is linear in the charge,
-$V_\mathrm{KPFM} = \int K\sigma\,dA$, so a uniform charge gives $\sigma\int K\,dA$.
+$V_\mathrm{KPFM} = \int \omega_m\sigma_p\,d^2r$, so a uniform charge gives $\sigma_p\int \omega_m\,d^2r$.
 That value is known exactly:
-- A uniform charge $\sigma$ on an infinite film over the grounded electrode is a
-  parallel-plate capacitor: the field is $\sigma/(\varepsilon_0\varepsilon_r)$ inside
+- A uniform charge $\sigma_p$ on an infinite film over the grounded electrode is a
+  parallel-plate capacitor: the field is $\sigma_p/(\varepsilon_0\varepsilon_r)$ inside
   the film and zero above it, and the whole region above the film is at the
-  potential $V_s = \sigma t/(\varepsilon_0\varepsilon_r)$.
+  potential $V_s = \sigma_p t/(\varepsilon_0\varepsilon_r)$.
 - A tip biased at $V_s$ changes nothing: it is already at the potential of its
   surroundings, no charge is induced on it, and it feels no force at any height.
   KPFM therefore measures exactly $V_s$, in AM and in FM, for any tip.
-- Hence $\int K\,dA = t/(\varepsilon_0\varepsilon_r)$ for any tip shape. This *sum
+- Hence $\int \omega_m\,d^2r = t/(\varepsilon_0\varepsilon_r)$ for any tip shape. This *sum
   rule* checks the kernel computed by the solver, including its far tail.
 
-Far from the tip a charge and its image in the electrode act as a dipole, so $K$
+Far from the tip a charge and its image in the electrode act as a dipole, so $\omega_m$
 decays as $1/r^3$, and the integral up to a radius $W$ differs from its limit by a
 term proportional to $1/W$. The limit is extrapolated as $a + b/W$ from $W$
 between 60 and 90 % of a 400 µm domain, where the kernel of the cone has reached its
@@ -308,7 +308,7 @@ signal therefore depends on the charge tens of micrometres away.
 
 The rough sample is solved in 3D at every tip position, as a difference:
 
-$$V_\mathrm{rough} = V_B + [V_A(h_p) - V_A(0)] + \Delta V_\mathrm{pair}, \qquad h_p = h(r_s).$$
+$$V_\mathrm{rough} = V_B + [V_A(h_p) - V_A(0)] + \Delta V_\mathrm{pair}, \qquad h_p = h(\mathbf r_\mathrm{tip}).$$
 
 - **The pair.** $\Delta V_\mathrm{pair}$ is the rough sample minus the flat film at
   the local height $h_p$, both solved in 3D with the same tip mesh and the same
@@ -404,7 +404,7 @@ $$V_\mathrm{rough} = V_B + [V_A(h_p) - V_A(0)] + \Delta V_\mathrm{pair}, \qquad 
     continuous.
 - **Charge.** The kernel is constant on each panel (one unknown per panel), so
   the free charge enters only through the charge of each block,
-  $Q_j = \int_\mathrm{block} \sigma\,dA$, with $\sigma$ the projected density over the
+  $Q_j = \int_\mathrm{block} \sigma_p\,d^2r$, with $\sigma_p$ the projected density over the
   projected square of the block (section 1). It is computed according to the type
   of charge:
   - *analytic charges* (Gaussian, disk, …): with 4×4 sub-blocks and 3×3 Gauss
@@ -474,32 +474,32 @@ derivative with respect to $h$, evaluated at the local flat film and applied to 
 deformation $f$. The result is therefore linear in $f$: an integral of $f$ times
 fields of the flat problem. The derivation is given in [19].
 
-The signals of section 1 are quotients, $V_\mathrm{AM} - V_\mathrm{CPD} = W'/C'$ and
-$V_\mathrm{FM} - V_\mathrm{CPD} = W''/C''$, with $W = \int\sigma\Phi\,dA$ and the primes
+The signals of section 1 are quotients, $V_\mathrm{AM} - V_\mathrm{CPD} = u_1'/C'$ and
+$V_\mathrm{FM} - V_\mathrm{CPD} = u_1''/C''$, with $u_1 = \int\sigma_p\Phi\,d^2r$ and the primes
 derivatives with respect to the tip height. The first order therefore needs the
-changes $\delta W$ and $\delta C$ that the deformation $f$ causes at a fixed tip
+changes $\delta u_1$ and $\delta C$ that the deformation $f$ causes at a fixed tip
 height. Let:
-- $F$ be the field of the tip at 1 V over the flat film. It is computed with the
+- $\mathbf E_\mathrm{tip}$ be the field of the tip at 1 V over the flat film. It is computed with the
   BEM of section 4 for a flat sample (the same tip mesh and quadtree), at each tip
   height;
-- $E$ be the zeroth-order field of the charge: its field in the flat film, from the
+- $\mathbf E_q$ be the zeroth-order field of the charge: its field in the flat film, from the
   image series of a charge on a film over a grounded electrode [7], plus the field
   of the charges it induces on the grounded tip, from the same flat BEM solution.
 
 Then
 
-$$\delta W = -\Big[(\varepsilon-\varepsilon_0)\int f\,(E_\parallel\cdot F_\parallel + E_z F_z/\varepsilon_r)\,dA + f_f \int \sigma f F_z\,dA\Big],$$
+$$\delta u_1 = -\Big[(\varepsilon-\varepsilon_0)\int f\,(\mathbf E_{q,\parallel}\cdot\mathbf E_{\mathrm{tip},\parallel} + E_{q,z} E_{\mathrm{tip},z}/\varepsilon_r)\,d^2r + f_f \int \sigma_p f E_{\mathrm{tip},z}\,d^2r\Big],$$
 
-$$\delta C = \int f\,(\varepsilon-\varepsilon_0)\,(|F_\parallel|^2 + F_z^2/\varepsilon_r)\,dA.$$
+$$\delta C = \int f\,(\varepsilon-\varepsilon_0)\,(|\mathbf E_{\mathrm{tip},\parallel}|^2 + E_{\mathrm{tip},z}^2/\varepsilon_r)\,d^2r.$$
 
 The signals need the derivatives of these changes with respect to the tip height.
 They are computed at the 7 tip heights $d + k\,\Delta$, $k = -3, \dots, 3$, with
-$\Delta = 0.08\,d$ ($\delta W_k$, $\delta C_k$), and differentiated with the 7-point
+$\Delta = 0.08\,d$ ($\delta u_{1,k}$, $\delta C_k$), and differentiated with the 7-point
 stencils $D_1$ (first derivative) and $D_2$ (second derivative), as in section 2
 [10]. The quotient rule, to first order, then gives
 
-$$\delta V_\mathrm{AM} = \frac{D_1\,\delta W}{C'} - V_{0,\mathrm{AM}}\,\frac{D_1\,\delta C}{C'}, \qquad
-\delta V_\mathrm{FM} = \frac{D_2\,\delta W}{C''} - V_{0,\mathrm{FM}}\,\frac{D_2\,\delta C}{C''},$$
+$$\delta V_\mathrm{AM} = \frac{D_1\,\delta u_1}{C'} - V_{0,\mathrm{AM}}\,\frac{D_1\,\delta C}{C'}, \qquad
+\delta V_\mathrm{FM} = \frac{D_2\,\delta u_1}{C''} - V_{0,\mathrm{FM}}\,\frac{D_2\,\delta C}{C''},$$
 
 with $V_0$ the flat-film signal (without $V_\mathrm{CPD}$). Both parts
 of $f$ ($w\,h$ and $-h_p$) are integrated with the same discretization, as in the
@@ -554,8 +554,8 @@ compute the integrals over the sample.
 
 Most of these integrals are *correlations*: a map on the sample (the charge, the topography or
 a product of them) is multiplied by a kernel that is fixed in the frame of the tip, and summed,
-$X(\mathbf r_s) = \sum_{\mathbf u} a(\mathbf r_s + \mathbf u)\,k(\mathbf u)$, where
-$\mathbf r_s$ is the scan position and $\mathbf u$ runs over a grid. Computed point by point,
+$X(\mathbf r_\mathrm{tip}) = \sum_{\mathbf u} a(\mathbf r_\mathrm{tip} + \mathbf u)\,k(\mathbf u)$, where
+$\mathbf r_\mathrm{tip}$ is the scan position and $\mathbf u$ runs over a grid. Computed point by point,
 an image costs (number of scan points) × (number of kernel nodes) operations. The fast Fourier
 transform (FFT) gives the correlation at all scan points at once, at a cost of order
 $N\log N$ for a grid of $N$ nodes [11]. The FFT computes the correlation as if the
@@ -584,7 +584,7 @@ grid, which depends on the scan points:
 A point charge is not sampled on a grid: its $V_B$ is evaluated at each point as in the full
 BEM.
 
-**`first_order_real_space`.** It integrates $\delta W$ and $\delta C$ point by point on the
+**`first_order_real_space`.** It integrates $\delta u_1$ and $\delta C$ point by point on the
 quadtree of the full BEM (section 4.2), with 6×6 Gauss points per block in the rough zone and
 3×3 beyond. It is slow and serves as the reference for the FFT version.
 
@@ -715,16 +715,16 @@ first order (*vertical derivatives*). The items are:
 ## 6. Charge and topography outside the rasters
 
 A measured raster covers a finite field of view, but $V_\mathrm{KPFM}$ at a tip position
-depends on the charge far from it. The flat kernel $K(\rho)$ of section 3 gives the
-contribution $K\,\sigma\,dA$ of the charge at a distance $\rho$ from the tip:
-- Up to $\rho \sim t$, $K$ decays roughly as $1/\rho$, like the potential of a point
+depends on the charge far from it. The flat kernel $\omega_B(\rho)$ of section 3 gives the
+contribution $\omega_B\,\sigma_p\,d^2r$ of the charge at a distance $\rho$ from the tip:
+- Up to $\rho \sim t$, $\omega_B$ decays roughly as $1/\rho$, like the potential of a point
   charge.
 - Farther away, the grounded electrode screens the charge: with its image it forms a
   dipole, whose potential decays as $1/\rho^3$.
 
 The area at distance $\rho$ grows as $\rho$, so the far charge still counts. The table
 gives the signal of a uniform charge on a disk of radius $R$ centred under the tip,
-$\bar\sigma\int_{\rho<R}K\,dA$, as a fraction of the signal of the same charge over the
+$\bar\sigma\int_{\rho<R}\omega_B\,d^2r$, as a fraction of the signal of the same charge over the
 whole plane, $\bar\sigma\,t/(\varepsilon_0\varepsilon_r)$ (the sum rule below), on the flat
 film (default film: 750 nm, $\varepsilon_r$ = 4.1; 7 nm gap). It is therefore the part of
 the signal that comes from the charge within $R$ of the tip:
@@ -757,14 +757,14 @@ full BEM and `zero_order_fft` work on a kernel grid within `KERNEL_HALF_WIDTH_NM
 (`BEM_SAMPLE_RADIUS_NM`), which contains the grid. With a charge raster wider than the grid
 (`sample/far.py`, `sample/outside.py`):
 - The raster charge beyond the grid is added to $V_B$ and $V_\mathrm{rough}$ with the flat
-  kernel $K_B$, by correlation of the raster with $K_B$ (output columns `dVB_outside_*`,
+  kernel $\omega_B$, by correlation of the raster with $\omega_B$ (output columns `dVB_outside_*`,
   `dVrough_outside_*`).
 - Inside the sample domain, $V_\mathrm{rough}$ also gets the lift
-  $K_A(h_p) - K_A(0)$ of that charge, on the blocks of the pair. There the kernel of the
+  $\omega_A(h_p) - \omega_A(0)$ of that charge, on the blocks of the pair. There the kernel of the
   rough sample is therefore exact.
-- Beyond the domain, the kernel of the rough sample is taken as $K_B$. The topography
+- Beyond the domain, the kernel of the rough sample is taken as $\omega_B$. The topography
   under the tip changes the charge of the tip and its distribution, and with them its far
-  kernel, by a fraction of a percent of $K_B$, and this change is neglected.
+  kernel, by a fraction of a percent of $\omega_B$, and this change is neglected.
 
 The neglected part is small when the far charge averages out. For a random charge of zero
 mean, the far contributions of the charges of both signs cancel, and what remains adds in
@@ -773,7 +773,7 @@ Gaussian random charge (covariance $\sigma_\mathrm{rms}^2 e^{-r^2/\xi^2}$) and t
 kernels of the rough sample on a large domain, at 8 tip positions ($h_p$ from −2.5 to
 +3.8 nm, 1.5 nm rms). The standard deviations were computed exactly from the covariance of
 the block charges, and a Monte Carlo check agreed within its 4 % noise. The table gives the
-error of $K_B$ beyond a radius $R$, as a fraction of the standard deviation of the
+error of $\omega_B$ beyond a radius $R$, as a fraction of the standard deviation of the
 roughness effect $V_\mathrm{rough} - V_B$ (largest value over the 8 positions)
 (development study, not part of the test suite):
 
@@ -791,7 +791,7 @@ at least the kernel grid ($2\times$`KERNEL_HALF_WIDTH_NM`), and at least 1.5 tim
 the charge (the largest distance from a point of the topography raster to one of the charge
 raster) up to 4 times the radius of the tip type (sphere 4.8 µm, cone 40 µm). The charge is zero
 outside its raster, so a domain that reaches all of it needs no far kernel; only a charge raster
-wider than these radii gets $K_B$ beyond the domain. The margin of 1.5 is needed: a domain that
+wider than these radii gets $\omega_B$ beyond the domain. The margin of 1.5 is needed: a domain that
 ends where the charge ends gives 0.8 % of the roughness effect in AM (sphere, 7 nm bump), 1.2
 times the reach 0.006 %; with the cone and a uniform 20 µm charge raster, 1.5 times the reach
 gives 0.14 % in AM against a domain of 80 µm (0.02 % for a random charge). A wider domain is not free: with the cone, 40 µm
@@ -822,15 +822,15 @@ mean) and the unknown topography give uncertainties. In detail
 (`sample/outside.py`):
 
 - **Random charge.** The unknown random part gives the uncertainty
-  $u_\sigma = \sqrt{S_\sigma \int_\mathrm{out} K^2\,dA}$ (`uV_charge_*`).
+  $u_\sigma = \sqrt{S_\sigma \int_\mathrm{out} \omega_B^2\,d^2r}$ (`uV_charge_*`).
   - $S_\sigma = \int C_\sigma(\mathbf u)\,d^2u$ is the integral of the correlation
     function $C_\sigma$ of the charge. For a Gaussian correlation of rms $\sigma_\mathrm{rms}$
     and length $\xi$, $S_\sigma = \pi\xi^2\sigma_\mathrm{rms}^2$.
   - The formula treats the outside charge as $\sim A/\xi^2$ independent patches of area
     $\sim\xi^2$, whose contributions add in quadrature. It assumes that $\xi$ is small
-    compared with the distance over which $K$ changes.
+    compared with the distance over which $\omega_B$ changes.
   - `uV_charge_effect_*`, the part on the roughness effect, uses the flat kernel at the gap
-    $d_0 + h_p$ minus $K_B$ for the change of the far kernel. This is an upper bound: by the
+    $d_0 + h_p$ minus $\omega_B$ for the change of the far kernel. This is an upper bound: by the
     test of section 6.1 the actual change is 3–10 times smaller in AM and about the same in
     FM.
 - **Topography.** It matters only within `BEM_ROUGH_OUTER_NM` (300 nm) of the tip
@@ -860,7 +860,7 @@ mean) and the unknown topography give uncertainties. In detail
 | suite | what it checks | criterion |
 |---|---|---|
 | `regression` | the production path against a frozen reference (AM, FM, C, C′, C″ at a few points) | 0.01 % (`--strict`: 1e-5 %) |
-| `axisymmetric` | the flat-film solver against the exact sphere–plane series and the layered film, $d/R$ = 0.47–0.01; the sum rule $\int K\,dA = t/(\varepsilon_0\varepsilon_r)$ of the far kernel (sphere and 10 µm cone) | 0.05 % |
+| `axisymmetric` | the flat-film solver against the exact sphere–plane series and the layered film, $d/R$ = 0.47–0.01; the sum rule $\int \omega_m\,d^2r = t/(\varepsilon_0\varepsilon_r)$ of the far kernel (sphere and 10 µm cone) | 0.05 % |
 | `exact` | the 3D solver on a flat film against the exact solutions (fine radial mesh, and the production quadtree) | 0.1 % |
 | `pixel` | the sample mesh: exact flat result, production against a fine quadtree, the flat-quadtree cache, the 10 µm cone (domain, far blocks) | 0.1 %, cone 0.02 % |
 | `perturbative` | first and second order against the full BEM (sphere): linear and quadratic parts (odd and even parts at $\pm A$, $\pm A/2$), total; FFT against real space with the 10 µm cone | 2 % of the linear part; 1.5 % of the quadratic part or 0.5 % of the effect; total 1.5 % of the effect or 1/5 of the first-order error; 1 % of the effect |

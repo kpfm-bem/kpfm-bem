@@ -631,6 +631,22 @@ they grow faster.
 For such images use `second_order_fft` (within ~0.5–1.5 % of the effect of the
 converged full BEM there), and check single points with the refined full BEM.
 
+- For **strongly curved topography** the blocks under the tip are too coarse. This
+  happens when the radius of curvature of the surface (for a sinusoid
+  $\lambda^2/(4\pi^2 A)$) is comparable with or smaller than the size of the apex
+  region, $\ell = \sqrt{2R\,d}$ (14.5 nm for a 15 nm sphere at 7 nm). For a
+  sinusoid with $\lambda$ = 40 nm and $A$ = 5 nm (radius of curvature 8 nm) and that
+  tip with a 10 µm cone, the errors of the roughness effect are, in % of its
+  maximum (rms / max, FM; AM about half):
+  - default `PIXEL_KAPPA = 0.15`: ~2.5 / 4 %;
+  - `PIXEL_KAPPA = 0.07`: ~0.6 / 1 % (~11000 faces, ~6× the time per point);
+  - `PIXEL_KAPPA = 0.035`: ~0.2 / 0.3 % (~41000 faces, ~60× the time).
+
+  The error decreases as ~κ². With $\lambda$ = 80 nm and $A$ = 7 nm (radius of
+  curvature 23 nm) the default mesh is within 0.4 %. For such surfaces, lower
+  `PIXEL_KAPPA` and check with `kpfm-bem convergence`, which refines it by a factor
+  0.7.
+
 ### 6.4 Errors of the inputs
 
 These errors do not decrease with any numerical setting. They are often the

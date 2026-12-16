@@ -522,9 +522,9 @@ As a starting point:
 
 | maximum slope | method |
 |---|---|
-| ≲ 0.1 | `first_order_fft` |
-| ≲ 0.3 | `second_order_fft` (~0.1–0.2 % of $V$ for these charges) |
-| ≲ 0.4–0.6 | `full_bem` (~0.1 % of $V$; 0.4 for the extended charge at $\lambda$ = 30 nm) |
+| $\lesssim$ 0.1 | `first_order_fft` |
+| $\lesssim$ 0.3 | `second_order_fft` (~0.1–0.2 % of $V$ for these charges) |
+| $\lesssim$ 0.4–0.6 | `full_bem` (~0.1 % of $V$; 0.4 for the extended charge at $\lambda$ = 30 nm) |
 | above, or charge narrower than ~3 nm | `full_bem` with `PIXEL_KAPPA = 0.07` |
 
 Take these as first estimates, and check your case with `kpfm-bem convergence`

@@ -347,7 +347,8 @@ $$V_\mathrm{rough} = V_B + [V_A(h_p) - V_A(0)] + \Delta V_\mathrm{pair}, \qquad 
     $\kappa$ = `PIXEL_KAPPA` = 0.15, $r$ the distance to the tip and
     $\ell = \sqrt{2R\,d_\mathrm{min}}$ the size of the apex region
     ($d_\mathrm{min}$: minimum tip–surface distance).
-  - Beyond 150 nm blocks may grow as $0.3\,r$, and beyond 300 nm as $0.8\,r$. The
+  - The rule holds over the whole rough region, up to `BEM_ROUGH_OUTER_NM` (300 nm).
+    Beyond it, where the surface is the mean plane, blocks may grow as $0.8\,r$. The
     largest blocks are `PIXEL_MAX_BLOCK_NM` (256 nm) within 1200 nm and
     `PIXEL_FAR_MAX_BLOCK_NM` (2048 nm) beyond.
   - **Domain.** The mesh extends to `BEM_SAMPLE_RADIUS_NM` (`"auto"`: 1200 nm for

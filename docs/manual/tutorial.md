@@ -139,7 +139,7 @@ anything. It ends with:
 kpfm-bem profile CONFIG_BASIC.py
 ```
 
-This computes $V_\mathrm{KPFM}$ at 151 points from (−100, 0) to (100, 0) nm (see
+This computes $V^\mathrm{KPFM}$ at 151 points from (−100, 0) to (100, 0) nm (see
 `PROFILE_START_NM`, `PROFILE_END_NM`, `PROFILE_N_POINTS`). It takes about 1 min:
 
 ```
@@ -176,14 +176,14 @@ The main entries of `profile.npz` are:
 |---|---|
 | `x_nm`, `y_nm`, `s_nm` | tip position and distance along the profile |
 | `h_nm` | topography below the tip (the tip is at `h_nm` + `GAP_NM`) |
-| `VB_AM_V`, `VB_FM_V` | $V_\mathrm{KPFM}$ over the flat film (uniform thickness, h = 0, same charge), in V |
-| `Vrough_AM_V`, `Vrough_FM_V` | $V_\mathrm{KPFM}$ over the rough film, in V |
+| `VB_AM_V`, `VB_FM_V` | $V^\mathrm{KPFM}$ over the flat film (uniform thickness, h = 0, same charge), in V |
+| `Vrough_AM_V`, `Vrough_FM_V` | $V^\mathrm{KPFM}$ over the rough film, in V |
 | `C_B_F`, `C_rough_F` | tip–sample capacitance (F) |
 | `Cprime_*_F_per_m`, `Csecond_*_F_per_m2` | its first and second derivatives along the tip axis |
 
 ![V_KPFM along the profile](../images/tutorial_profile_AM.png)
 
-$V_\mathrm{KPFM}$ peaks at 248 mV in AM and 649 mV in FM over the charge (s = 100 nm). On
+$V^\mathrm{KPFM}$ peaks at 248 mV in AM and 649 mV in FM over the charge (s = 100 nm). On
 this scale the flat and rough curves almost coincide. The topography matters near the
 bumps, on the flanks of the charge: the profile crosses the top of the first one at
 x = −35 nm (s = 65 nm) and passes 15 nm from the second, at x = 45 nm:
@@ -337,7 +337,7 @@ Conventions of the rasters:
 
 ## 9. Faster methods
 
-For large images, the perturbative methods expand $V_\mathrm{KPFM}$ in powers of the
+For large images, the perturbative methods expand $V^\mathrm{KPFM}$ in powers of the
 topography. They compute the whole image at once with FFT correlations:
 
 ```python
@@ -384,7 +384,7 @@ It computes only the flat film, with the same kernel as the $V_B$ of the full BE
 (they agree to 10⁻⁸), and needs no topography margins around the scan. Any image
 takes a few seconds: 5 s for this one, and also for 256 × 256 points over
 ±500 nm. `kpfm-bem convergence` with this method reports, in its row
-*expansion*, how much the topography would change $V_\mathrm{KPFM}$ (here
+*expansion*, how much the topography would change $V^\mathrm{KPFM}$ (here
 5.1 mV in AM and 7.7 mV in FM at its points, 2.1 % and 1.2 % of the signal).
 
 ## 10. How accurate is the result?
@@ -404,15 +404,15 @@ perturbative methods, the expansion itself, which it compares with the full BEM.
 It reports two tables:
 
 - **A.** The change of the roughness effect $V_\mathrm{rough} - V_B$, in % of its maximum.
-- **B.** The change of $V_\mathrm{KPFM}$ itself, in mV and in % of V.
+- **B.** The change of $V^\mathrm{KPFM}$ itself, in mV and in % of V.
 
 For the example case it takes about 2 minutes:
 - **Table A.** The changes of the roughness effect on $V_\mathrm{AM}$ and $V_\mathrm{FM}$
   stay below 0.2 %, except for a finer sample mesh, which changes it by 0.3 % in AM
   and 0.4 % in FM (0.016 and 0.03 mV). The column C (capacitance) changes more with
   the domain (2 %): C depends on the whole sample under the cone, and enters
-  $V_\mathrm{KPFM}$ only through its derivatives, which the other columns check.
-- **Table B.** $V_\mathrm{KPFM}$ itself changes by at most 0.006 % (0.03 mV).
+  $V^\mathrm{KPFM}$ only through its derivatives, which the other columns check.
+- **Table B.** $V^\mathrm{KPFM}$ itself changes by at most 0.006 % (0.03 mV).
 
 If a row shows a change larger than you can accept, copy the corresponding
 option from `CONFIG_ADVANCED.py`, refine it, and check again.
@@ -427,7 +427,7 @@ peak would be 679 mV instead of 248 mV, and the FM peak 541 mV instead of 649 mV
 
 ## 11. Next steps
 
-- `kpfm-bem spectroscopy CONFIG` computes $V_\mathrm{KPFM}$ versus the gap at one position.
+- `kpfm-bem spectroscopy CONFIG` computes $V^\mathrm{KPFM}$ versus the gap at one position.
 - `kpfm-bem benchmark` finds the best number of workers (`N_WORKERS`) for your
   computer.
 - The [user manual](user_manual.md) describes the model, the methods, the results and

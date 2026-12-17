@@ -3,7 +3,7 @@
 **Kelvin probe force microscopy (KPFM) on rough, charged dielectric films.**
 
 kpfm-bem computes the KPFM signal (the contact-potential compensation voltage
-$V_\mathrm{KPFM}$ in amplitude- and frequency-modulation modes) that a conducting tip
+$V^\mathrm{KPFM}$ in amplitude- and frequency-modulation modes) that a conducting tip
 measures over a dielectric film of thickness t on a grounded electrode. The film is a
 homogeneous, linear dielectric of permittivity $\varepsilon_0\varepsilon_r$, with no charge in its
 bulk, and the tip is in vacuum (or air), of permittivity $\varepsilon_0$. The film carries a
@@ -23,8 +23,8 @@ kpfm-bem returns:
 
 | quantity | meaning |
 |---|---|
-| `VB_AM_V`, `VB_FM_V` | $V_\mathrm{KPFM}$ over the **flat** film (uniform thickness t, h = 0), the same charge |
-| `Vrough_AM_V`, `Vrough_FM_V` | $V_\mathrm{KPFM}$ over the **rough** film, tip at $h(\mathbf r_\mathrm{tip})$ + gap |
+| `VB_AM_V`, `VB_FM_V` | $V^\mathrm{KPFM}$ over the **flat** film (uniform thickness t, h = 0), the same charge |
+| `Vrough_AM_V`, `Vrough_FM_V` | $V^\mathrm{KPFM}$ over the **rough** film, tip at $h(\mathbf r_\mathrm{tip})$ + gap |
 | `C_*`, `Cprime_*`, `Csecond_*` | tip–sample capacitance and its first and second derivatives along the tip axis, flat and rough |
 
 The roughness effect is `Vrough − VB`. It tells apart the contrast that comes
@@ -32,7 +32,7 @@ from the charge and the contrast the topography adds to it.
 
 ![Effect of the topography on the FM signal over a Gaussian charge](docs/images/readme_image_roughness_FM.png)
 
-*Roughness effect on $V_\mathrm{KPFM}$ (FM), $V_\mathrm{rough} - V_B$, under a 15 nm tip with a 10 µm cone at a 7 nm gap. Two Gaussian bumps of 3 and
+*Roughness effect on $V^\mathrm{KPFM}$ (FM), $V_\mathrm{rough} - V_B$, under a 15 nm tip with a 10 µm cone at a 7 nm gap. Two Gaussian bumps of 3 and
 2.4 nm sit at (−35, 0) and (45, 15) nm, on the flanks of a Gaussian charge of 20 nm width
 and 12 elementary charges at the origin. The example case of the
 [tutorial](docs/manual/tutorial.md), written by `kpfm-bem init`, is a 21 × 21 version of
@@ -129,9 +129,9 @@ Either one can be run. See the **[tutorial](docs/manual/tutorial.md)**.
 |---|---|
 | `kpfm-bem init [FOLDER]` | write the configuration templates |
 | `kpfm-bem check [CONFIG]` | installation, configuration and preflight checks (no solve) |
-| `kpfm-bem profile CONFIG` | $V_\mathrm{KPFM}$ along a line or a path |
-| `kpfm-bem image CONFIG` | $V_\mathrm{KPFM}$ image |
-| `kpfm-bem spectroscopy CONFIG` | $V_\mathrm{KPFM}$ versus the gap |
+| `kpfm-bem profile CONFIG` | $V^\mathrm{KPFM}$ along a line or a path |
+| `kpfm-bem image CONFIG` | $V^\mathrm{KPFM}$ image |
+| `kpfm-bem spectroscopy CONFIG` | $V^\mathrm{KPFM}$ versus the gap |
 | `kpfm-bem convergence CONFIG` | how much the result changes when each discretization setting is refined |
 | `kpfm-bem build-cache CONFIG` | build the flat-film reference cache now |
 | `kpfm-bem benchmark [CONFIG]` | best number of parallel workers on this computer |
@@ -142,7 +142,7 @@ Either one can be run. See the **[tutorial](docs/manual/tutorial.md)**.
 ## Accuracy and validation
 
 - **Against exact solutions.** The solvers are checked against the sphere–plane series and the layered-film Green function (`kpfm-bem validate exact`, `axisymmetric`). The full BEM is also checked against refined meshes (`pixel`), and the perturbative methods against the full BEM (`perturbative`).
-- **On your own case.** `kpfm-bem convergence` refines each setting in turn and reports the change of $V_\mathrm{KPFM}$ and of the roughness effect. The default settings target errors of about 0.1 % of $V_\mathrm{KPFM}$.
+- **On your own case.** `kpfm-bem convergence` refines each setting in turn and reports the change of $V^\mathrm{KPFM}$ and of the roughness effect. The default settings target errors of about 0.1 % of $V^\mathrm{KPFM}$.
 - **What cannot be checked numerically.** In real measurements the dominant uncertainties usually come from the inputs: the raster resolution, charge or topography outside the image, noise, and the real tip shape. See the user manual, [Accuracy and how to check it](docs/manual/user_manual.md#6-accuracy-and-how-to-check-it).
 
 ## Documentation

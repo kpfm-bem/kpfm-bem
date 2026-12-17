@@ -30,7 +30,7 @@ adsorbates [3, 4]. The measured potential, however, is not a local quantity. It 
 a weighted average over a region of the size of the tip and of the tip–sample
 distance, set by the geometry of the tip, of the dielectric film and of the
 substrate. To give the measurements a quantitative value, for example to obtain
-the surface charge density $\sigma_p(x, y)$ from a map $V_\mathrm{KPFM}(x, y)$, this
+the surface charge density $\sigma_p(x, y)$ from a map $V^\mathrm{KPFM}(x, y)$, this
 average has to be computed.
 
 For flat samples this is well established: the signal is the convolution of the
@@ -51,11 +51,11 @@ few tools that can map this charge. Since the topography matters for the chargin
 itself, and contact and rubbing change it, the two contributions to the signal
 appear together, and separating them requires a model that includes both.
 
-kpfm-bem computes $V_\mathrm{KPFM}$ in AM and FM detection for a given topography
+kpfm-bem computes $V^\mathrm{KPFM}$ in AM and FM detection for a given topography
 $h(x, y)$ and charge $\sigma_p(x, y)$: with a full boundary-element solution, and
 with faster expansions in the topography. It is meant as the forward model for
 quantitative KPFM and for the inverse problem, the recovery of $\sigma_p$ from
-$V_\mathrm{KPFM}$ and the topography.
+$V^\mathrm{KPFM}$ and the topography.
 
 ---
 
@@ -85,7 +85,7 @@ rests on the following assumptions.
   - A charge trapped at a depth small compared with the tip–sample distance and the
     tip radius is described by the same sheet, to a good approximation.
   - A distribution in depth cannot be recovered from a single map
-    $V_\mathrm{KPFM}(x, y)$ anyway: such a map determines at most one function of
+    $V^\mathrm{KPFM}(x, y)$ anyway: such a map determines at most one function of
     $(x, y)$ [6].
   - Since the problem is linear, a bulk charge could be added by superposition, but
     this is not implemented.
@@ -269,7 +269,7 @@ a layered-film solution by the method of fundamental solutions [15], the error i
 ≤ 0.02 % for $d/R$ between 0.47 and 0.01 (`kpfm-bem validate axisymmetric`).
 
 **Sum rule of the far kernel.** The signal is linear in the charge,
-$V_\mathrm{KPFM} = \int \omega_m\sigma_p\,d^2r$, so a uniform charge gives $\sigma_p\int \omega_m\,d^2r$.
+$V^\mathrm{KPFM} = \int \omega_m\sigma_p\,d^2r$, so a uniform charge gives $\sigma_p\int \omega_m\,d^2r$.
 That value is known exactly:
 - A uniform charge $\sigma_p$ on an infinite film over the grounded electrode is a
   parallel-plate capacitor: the field is $\sigma_p/(\varepsilon_0\varepsilon_r)$ inside
@@ -720,7 +720,7 @@ first order (*vertical derivatives*). The items are:
 
 ## 6. Charge and topography outside the rasters
 
-A measured raster covers a finite field of view, but $V_\mathrm{KPFM}$ at a tip position
+A measured raster covers a finite field of view, but $V^\mathrm{KPFM}$ at a tip position
 depends on the charge far from it. The flat kernel $\omega_B(\rho)$ of section 3 gives the
 contribution $\omega_B\,\sigma_p\,d^2r$ of the charge at a distance $\rho$ from the tip:
 - Up to $\rho \sim t$, $\omega_B$ decays roughly as $1/\rho$, like the potential of a point

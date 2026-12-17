@@ -71,7 +71,7 @@ AM (amplitude modulation) detects the force, and FM (frequency modulation) its
 gradient. That is why FM depends on the second derivatives and is more local.
 `KPFM_MODE` selects `"AM"`, `"FM"` or `"BOTH"`. With `"AM"` alone, the
 FM-only parts of the solution are skipped. With this sign convention a
-positive charge gives a positive $V_\mathrm{KPFM}$.
+positive charge gives a positive $V^\mathrm{KPFM}$.
 
 Every result comes in two versions:
 
@@ -99,7 +99,7 @@ above it, and the cone matters a lot in AM. AM measures the force, which collect
 contributions from the whole tip, so its signal is much less local than FM.
 
 In the tutorial case (a Gaussian charge of 15 nm under a 15 nm tip at 7 nm), the
-peak value of $V_\mathrm{KPFM}$ changes as follows:
+peak value of $V^\mathrm{KPFM}$ changes as follows:
 
 | change | AM | FM |
 |---|---|---|
@@ -284,9 +284,9 @@ All the commands are subcommands of `kpfm-bem`. `kpfm-bem --help` lists them, an
 |---|---|
 | `init [FOLDER]` | writes `CONFIG_BASIC.py` and `CONFIG_ADVANCED.py` (`--force` overwrites) |
 | `check [CONFIG]` | prints the library versions and the settings, and checks the scans without solving |
-| `profile CONFIG` | $V_\mathrm{KPFM}$ along a line or a path |
-| `image CONFIG` | $V_\mathrm{KPFM}$ on a rectangular grid of points |
-| `spectroscopy CONFIG` | $V_\mathrm{KPFM}$ versus the gap at one position (full BEM only) |
+| `profile CONFIG` | $V^\mathrm{KPFM}$ along a line or a path |
+| `image CONFIG` | $V^\mathrm{KPFM}$ on a rectangular grid of points |
+| `spectroscopy CONFIG` | $V^\mathrm{KPFM}$ versus the gap at one position (full BEM only) |
 | `convergence CONFIG` | the change of the result when each discretization setting is refined ([section 6.2](#62-the-convergence-command)) |
 | `build-cache CONFIG` | builds the flat-film reference cache in advance |
 | `benchmark [CONFIG]` | measures the full-BEM speed for several numbers of workers |
@@ -565,7 +565,7 @@ A sharp disk is not affected: it is integrated with its own polar rule ([section
 
 ## 6. Accuracy and how to check it
 
-The defaults aim at errors of about **0.1 % of $V_\mathrm{KPFM}$** from the
+The defaults aim at errors of about **0.1 % of $V^\mathrm{KPFM}$** from the
 numerical discretization. This is a reference, not a guarantee: the error depends
 on the case. The program gives you the means to measure it on your own case.
 
@@ -659,7 +659,7 @@ dominant ones:
 
 - **Structure below the working resolution.** Topography or charge that varies
   on a scale smaller than the grid the program works on is not seen, but it does
-  change $V_\mathrm{KPFM}$. No numerical setting can recover it: it is not in the
+  change $V^\mathrm{KPFM}$. No numerical setting can recover it: it is not in the
   inputs.
   - The working grids are the raster pixels, the charge grid of `full_bem` and
     `zero_order_fft` (2 nm by default, `KERNEL_N`), and the FFT grid of the
@@ -673,7 +673,7 @@ dominant ones:
     ([section 1.5](#15-charge)).
   - Measured rasters are limited by the resolution of the measurement anyway.
     Synthetic inputs should follow the same rule.
-- **Charge and topography outside the rasters.** $V_\mathrm{KPFM}$ has a long
+- **Charge and topography outside the rasters.** $V^\mathrm{KPFM}$ has a long
   reach.
   - Over a film of thickness $t$ the flat kernel decays as $1/\rho$ up to
     $\rho \sim t$. Over the default 750 nm film, with the default tip, a uniform
@@ -689,7 +689,7 @@ dominant ones:
 - **Noise of the measured topography.** It enters the roughness effect directly.
   Filter the raster if its noise is not real topography.
 - **The real tip.** The shape of the tip is usually the largest uncertainty:
-  - In AM, the cone changes $V_\mathrm{KPFM}$ by tens of percent, and ±5° of cone
+  - In AM, the cone changes $V^\mathrm{KPFM}$ by tens of percent, and ±5° of cone
     angle by ~20 % (table in [section 1.3](#13-the-tip)).
   - FM is much less sensitive: ~1 % for the cone angle.
   - The cantilever is not modelled.
@@ -730,7 +730,7 @@ solutions) is not accurate enough, and says so.
 
 ## 7. Points near the edges of the rasters
 
-A measured image covers a finite field of view, but $V_\mathrm{KPFM}$ depends on
+A measured image covers a finite field of view, but $V^\mathrm{KPFM}$ depends on
 the charge far away and, much less, on the topography within 300 nm of the tip.
 
 **Charge outside the charge raster.** It is zero. The program assumes that the charge

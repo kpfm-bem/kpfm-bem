@@ -1008,4 +1008,5 @@ documentation without other changes.
 18. J. C. Sobarzo, F. Pertl, D. M. Balazs et al., Spontaneous ordering of identical
     materials into a triboelectric series, *Nature* **638**, 664 (2025),
     doi:10.1038/s41586-024-08530-6.
-19. E. Palacios-Lidón and A. M. Somoza, submitted.
+19. E. Palacios-Lidón and A. M. Somoza, Electrostatic effects of surface roughness on Kelvin
+    probe force microscopy of charged dielectrics, submitted (2026).

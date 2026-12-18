@@ -641,11 +641,13 @@ converged full BEM there), and check single points with the refined full BEM.
   $\lambda^2/(4\pi^2 A)$) is comparable with or smaller than the size of the apex
   region, $\ell = \sqrt{2R\,d}$ (14.5 nm for a 15 nm sphere at 7 nm). For a
   sinusoid with $\lambda$ = 40 nm and $A$ = 5 nm (radius of curvature 8 nm) and that
-  tip with a 10 µm cone, the errors of the roughness effect are, in % of its
-  maximum (rms / max, FM; AM about half):
-  - default `PIXEL_KAPPA = 0.15`: ~2.5 / 4 %;
-  - `PIXEL_KAPPA = 0.07`: ~0.6 / 1 % (~11000 faces, ~6× the time per point);
-  - `PIXEL_KAPPA = 0.035`: ~0.2 / 0.3 % (~41000 faces, ~60× the time).
+  tip with a 10 µm cone, the errors of the roughness effect over a 33 × 33 image
+  of ±80 nm, against `PIXEL_KAPPA = 0.035`, are, in % of its maximum (rms / max,
+  FM; AM about half):
+  - default `PIXEL_KAPPA = 0.15`: 0.9 / 3.5 %;
+  - `PIXEL_KAPPA = 0.07`: 0.2 / 0.7 % (~11000 faces, ~6× the time per point);
+  - `PIXEL_KAPPA = 0.035` (~41000 faces, ~60× the time) is itself within
+    ~0.2 / 0.3 %, by extrapolation in κ.
 
   The error decreases as ~κ². With $\lambda$ = 80 nm and $A$ = 7 nm (radius of
   curvature 23 nm) the default mesh is within 0.4 %. For such surfaces, lower

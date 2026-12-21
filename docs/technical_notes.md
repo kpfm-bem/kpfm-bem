@@ -975,10 +975,10 @@ documentation without other changes.
 4. S. Sadewasser and T. Glatzel (eds.), *Kelvin Probe Force Microscopy: From Single
    Charge Detection to Device Characterization*, Springer Series in Surface Sciences
    65 (Springer, Cham, 2018).
-5. M. F. Orihuela, A. M. Somoza, J. Colchero, M. Ortuño and E. Palacios-Lidón,
+5. M. F. Orihuela, A. M. Somoza, J. Colchero, M. Ortuño and E. Palacios-Lidon,
    Localized charge imaging with scanning Kelvin probe microscopy,
    *Nanotechnology* **28**, 025703 (2017).
-6. J. F. Gonzalez, A. M. Somoza and E. Palacios-Lidón, Charge distribution from SKPM
+6. J. F. Gonzalez, A. M. Somoza and E. Palacios-Lidon, Charge distribution from SKPM
    images, *Phys. Chem. Chem. Phys.* **19**, 27299 (2017).
 7. W. R. Smythe, *Static and Dynamic Electricity*, 3rd ed. (McGraw-Hill, New York,
    1968).
@@ -1008,5 +1008,5 @@ documentation without other changes.
 18. J. C. Sobarzo, F. Pertl, D. M. Balazs et al., Spontaneous ordering of identical
     materials into a triboelectric series, *Nature* **638**, 664 (2025),
     doi:10.1038/s41586-024-08530-6.
-19. A. M. Somoza and E. Palacios-Lidón, Electrostatic effects of surface roughness on Kelvin
+19. A. M. Somoza and E. Palacios-Lidon, Electrostatic effects of surface roughness on Kelvin
     probe force microscopy of charged dielectrics, submitted (2026).

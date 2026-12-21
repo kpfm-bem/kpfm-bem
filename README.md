@@ -159,7 +159,7 @@ PDF versions of these documents are attached to every
 
 If you use kpfm-bem in published work, please cite:
 
-> E. Palacios-Lidón and A. M. Somoza, *kpfm-bem: …*, SoftwareX, submitted (2026).
+> E. Palacios-Lidon and A. M. Somoza, *kpfm-bem: …*, SoftwareX, submitted (2026).
 
 and the software version you used. Each release has its own DOI on Zenodo; version
 1.0.0 is [doi:10.5281/zenodo.25478285](https://doi.org/10.5281/zenodo.25478285). GitHub's

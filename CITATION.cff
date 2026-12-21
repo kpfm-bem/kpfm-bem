@@ -3,13 +3,13 @@ message: "If you use kpfm-bem in published work, please cite it as below."
 title: "kpfm-bem: Kelvin probe force microscopy on rough, charged dielectric films"
 type: software
 authors:
-  - family-names: Palacios-Lidón
+  - family-names: Palacios-Lidon
     given-names: Elisa
     email: elisapl@um.es
     orcid: "https://orcid.org/0000-0002-0785-8566"
     affiliation: "Centro de Investigación en Óptica y Nanofísica (CIOyN), Department of Physics, University of Murcia, E-30100 Murcia, Spain"
   - family-names: Somoza
-    given-names: Andrés M.
+    given-names: Andres M.
     email: asg@um.es
     orcid: "https://orcid.org/0000-0002-7402-4668"
     affiliation: "Centro de Investigación en Óptica y Nanofísica (CIOyN), Department of Physics, University of Murcia, E-30100 Murcia, Spain"

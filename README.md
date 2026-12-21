@@ -161,7 +161,7 @@ If you use kpfm-bem in published work, please cite:
 
 > E. Palacios-Lidón and A. M. Somoza, *kpfm-bem: …*, SoftwareX (in preparation).
 
-and the software version you used (Zenodo DOI: *to be assigned*). GitHub's
+and the software version you used (each release has its own DOI on Zenodo). GitHub's
 "Cite this repository" button gives the reference in APA and BibTeX
 (`CITATION.cff`).
 

@@ -3,8 +3,8 @@
 # Authors: Elisa Palacios-Lidón and Andrés M. Somoza
 """kpfm-bem clean: delete the files the program regenerates by itself.
 
-  checkpoints  one file per computed point (OUTPUT_DIR/*/checkpoints/point_*.npz, also those of
-               convergence and benchmark); the results of finished runs stay in their CSV/NPZ files
+  checkpoints  one file per computed point (OUTPUT_DIR/*/checkpoints/*.npz) left by interrupted
+               runs; a finished run deletes its own (its results and kernels.npz stay)
   caches       flat-film reference caches (FLAT_CACHE_DIR, by default the user cache folder);
                rebuilt automatically when needed
   numba        compiled numerical kernels (*.nbi, *.nbc in the __pycache__ folders of the package);

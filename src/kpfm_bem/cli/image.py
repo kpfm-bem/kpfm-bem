@@ -10,7 +10,7 @@ import pandas as pd
 from kpfm_bem.methods import get_method
 from kpfm_bem.cli.scan import METHOD_LABEL, image_axes, output_folder, requested_image_axes, requested_plot_modes, save_figure
 from kpfm_bem.run.preflight import preflight_full_bem_points
-from kpfm_bem.run.tasks import OUTPUT_SCALARS, run_full_bem_points, run_summary
+from kpfm_bem.run.tasks import OUTPUT_SCALARS, finish_run, run_full_bem_points, run_summary
 
 
 def _image(cfg, arr, extent, title, label, out, name):
@@ -27,8 +27,8 @@ def run(C):
     x, y, pts = image_axes(cfg)
     out = output_folder(cfg, cfg["image_run_name"])
     preflight_full_bem_points(pts, cfg, label="image", output_dir=out)
-    results, meta = run_full_bem_points(pts, cfg, out,
-                                        save_kernel_indices=cfg["save_kernel_indices"] if cfg["save_point_kernels"] else ())
+    save_idx = cfg["save_kernel_indices"] if cfg["save_point_kernels"] else ()
+    results, meta = run_full_bem_points(pts, cfg, out, save_kernel_indices=save_idx)
     df = pd.DataFrame(results)
     df["iy"] = np.repeat(np.arange(len(y)), len(x))
     df["ix"] = np.tile(np.arange(len(x)), len(y))
@@ -87,6 +87,9 @@ def run(C):
                 print(f"  {q:5s}: {100*np.nanmax(np.abs(arrays[part]))/s:6.2f}%")
         w = meta["second_order_window"]
         print(f"  window: +-{w['half_nm']:.0f} nm ({w['status']})")
+    kernels = finish_run(out, cfg, results, save_idx)
     print(f"{label} image finished")
     print("Results:", out)
+    if kernels:
+        print("Kernels:", kernels)
     print(f"Wall time: {meta['wall_time_s']:.1f} s")

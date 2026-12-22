@@ -168,7 +168,7 @@ The folder `outputs/profile/` contains:
 | `profile_topography.png` | h below the tip |
 | `profile_capacitance_*.png` | C, C′, C″ |
 | `config_used.json`, `run_summary.json` | the full settings and a summary of the run |
-| `checkpoints/` | one file per point: an interrupted run continues where it stopped |
+| `checkpoints/` | one file per point while the run is going: an interrupted run continues where it stopped; deleted when the run finishes |
 
 The main entries of `profile.npz` are:
 
@@ -272,7 +272,7 @@ on Linux, `~/Library/Caches/kpfm-bem` on macOS, `%LOCALAPPDATA%\kpfm-bem\Cache`
 on Windows. When you change the thickness, $\varepsilon_r$, the tip or the gap, a new cache
 is built automatically on the next run. `kpfm-bem build-cache CONFIG` builds it
 in advance. The cache files can be deleted at any time; `kpfm-bem clean` deletes
-them, together with the checkpoints and the compiled kernels.
+them, together with the checkpoints of interrupted runs and the compiled kernels.
 
 ## 8. Your own topography and charge
 

@@ -30,14 +30,39 @@ def _nan_point(idx, px, py, t0, signature, err):
     return out
 
 
+KERNEL_KEYS = tuple(f"{m}_{k}" for m in ("AM", "FM") for k in ("KB", "Krough"))
+
+
+def kernel_checkpoint(checkpoint):
+    """The file of the saved kernels of a point (or gap) during a run, next to its checkpoint:
+    checkpoints/kernel_point_000012.npz for checkpoints/point_000012.npz."""
+    checkpoint = Path(checkpoint)
+    return checkpoint.with_name("kernel_"+checkpoint.name)
+
+
+def _save_point(checkpoint, out, arrays):
+    """The checkpoint of a point (scalars only) and, if requested, its kernels in a separate file;
+    the kernels first, so that a checkpoint asking for kernels always has them."""
+    checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    if arrays:
+        keep = ("idx", "x_nm", "y_nm", "gap_nm", "signature")
+        np.savez_compressed(kernel_checkpoint(checkpoint), **{k: out[k] for k in keep if k in out}, **arrays)
+    np.savez_compressed(checkpoint, **out)
+
+
 def _load_checkpoint(checkpoint, signature, save_kernel, modes, same):
     z = np.load(checkpoint, allow_pickle=False)
-    kernel_keys = tuple(f"{m}_{k}" for m in modes for k in ("Krough", "KB"))
     if str(z["signature"].item()) != signature or not same(z):
         return None
-    if save_kernel and not all(k in z.files for k in kernel_keys):
-        return None
-    out = {k: z[k].item() if np.ndim(z[k]) == 0 else z[k] for k in z.files if not k.endswith(("_Krough", "_KB"))}
+    if save_kernel:
+        kfile = kernel_checkpoint(checkpoint)
+        if not kfile.exists():
+            return None
+        k = np.load(kfile, allow_pickle=False)
+        if (str(k["signature"].item()) != signature or not same(k)
+                or not all(f"{m}_{n}" in k.files for m in modes for n in ("KB", "Krough"))):
+            return None
+    out = {k: z[k].item() if np.ndim(z[k]) == 0 else z[k] for k in z.files if k not in KERNEL_KEYS}
     out["cached"] = True
     return out
 
@@ -64,8 +89,7 @@ def _solve_point(task):
         out, arrays = _nan_point(idx, px, py, t0, signature, e), {}
     out = {"idx": int(idx), **{k: v for k, v in out.items() if k != "idx"},
            "runtime_s": float(time.perf_counter()-t0), "signature": signature, "cached": False}
-    checkpoint.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(checkpoint, **out, **arrays)
+    _save_point(checkpoint, out, arrays)
     return out
 
 
@@ -296,8 +320,7 @@ def _solve_spectroscopy_gap(task):
         _WORKER["cache"] = cache
     out = {"idx": int(idx), "gap_nm": float(gap_nm), **out, "runtime_s": float(time.perf_counter()-t0),
            "signature": signature, "cached": False}
-    checkpoint.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(checkpoint, **out, **arrays)
+    _save_point(checkpoint, out, arrays)
     return out
 
 
@@ -329,6 +352,63 @@ def run_full_bem_vertical_spectroscopy(gaps_nm, px_nm, py_nm, cfg, output_dir, s
     results, wall = _run_tasks(tasks, cfg, _solve_spectroscopy_gap, _init_spectroscopy_worker,
                                (cfg, float(px_nm), float(py_nm)), "gap")
     return results, {"wall_time_s": float(wall), "signature": signature}
+
+
+def finish_run(output_dir, cfg, results, save_kernel_indices=()):
+    """End of a finished run, after its results were written: the kernels of SAVE_KERNEL_INDICES
+    gathered in one file, kernels.npz, then the checkpoints deleted.  An interrupted run never
+    gets here, so its checkpoints stay for RESUME.  Returns the path of kernels.npz, or None."""
+    out = Path(output_dir); ck = out/"checkpoints"
+    path = None
+    want = {int(v) for v in save_kernel_indices}
+    if want and ck.is_dir():
+        files = []
+        for r in results:
+            i = int(r["idx"])
+            if i not in want:
+                continue
+            stem = f"gap_{i:06d}" if "gap_nm" in r else f"point_{i:06d}"
+            f = ck/f"kernel_{stem}.npz"
+            if f.exists() and str(np.load(f, allow_pickle=False)["signature"].item()) == str(r["signature"]):
+                files.append(f)
+            else:
+                print(f"WARNING: no kernels for index {i} (an invalid point)", flush=True)
+        if files:
+            path = _gather_kernels(files, cfg, out/"kernels.npz")
+    remove_checkpoints(out)
+    return path
+
+
+def _gather_kernels(files, cfg, path):
+    """kernels.npz: arrays (n, KERNEL_N, KERNEL_N) indexed like idx, on the grid xk_nm, yk_nm
+    measured from the tip position (x_nm, y_nm) of each point."""
+    from kpfm_bem.config.options import _kernel_grid_from_cfg
+    first = np.load(files[0], allow_pickle=False)
+    xk, yk = _kernel_grid_from_cfg(cfg)
+    data = {"xk_nm": xk, "yk_nm": yk}
+    for key in ("idx", "x_nm", "y_nm", "gap_nm"):
+        if key in first.files:
+            data[key] = np.array([np.load(f, allow_pickle=False)[key].item() for f in files])
+    for key in KERNEL_KEYS:                        # in memory: 4 x n x KERNEL_N^2 float32
+        if key in first.files:
+            data[key] = np.stack([np.load(f, allow_pickle=False)[key] for f in files])
+    data["signature"] = first["signature"]
+    np.savez_compressed(path, **data)
+    with np.load(path, allow_pickle=False) as z:  # written whole before the checkpoints go
+        assert all(z[k].shape == np.shape(v) for k, v in data.items())
+    return path
+
+
+def remove_checkpoints(output_dir):
+    """Delete the checkpoints of a run (point_*, gap_* and kernel_* files) and the folder if empty."""
+    ck = Path(output_dir)/"checkpoints"
+    if not ck.is_dir():
+        return
+    for pattern in ("point_*.npz", "gap_*.npz", "kernel_*.npz"):
+        for f in ck.glob(pattern):
+            f.unlink()
+    if not any(ck.iterdir()):
+        ck.rmdir()
 
 
 def run_summary(C, meta, **extra):

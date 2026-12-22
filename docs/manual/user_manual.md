@@ -328,7 +328,8 @@ Each run writes to `OUTPUT_DIR/RUN_NAME/`, where the run name is
 | `config_used.json` | all the settings of the run |
 | `run_summary.json` | versions, timing, method and scan of the run |
 | `preflight_report.json` | the result of the preflight |
-| `checkpoints/` | one file per point |
+| `kernels.npz` | only with `SAVE_POINT_KERNELS = True`: the saved kernels ([section 4](#saved-kernels)) |
+| `checkpoints/` | one file per point, only while the run is going or after an interruption |
 
 ### Columns
 
@@ -366,6 +367,8 @@ opens them on the screen.
 
 Each point is saved in `checkpoints/` as soon as it is computed. If a run stops,
 running the same command again continues where it stopped (`RESUME = True`).
+When the run finishes and its results are written, the checkpoints are deleted:
+every number they hold is already in the output files.
 Ctrl+C (or `kill`, or the stop button of an IDE) stops the full BEM within a second:
 the workers are stopped too, and the message `interrupted: N of M points computed
 and saved` tells how many points the next run will reuse. The FFT methods compute
@@ -381,9 +384,18 @@ name.
 The full BEM can save the response kernels $\omega_m(\mathbf r_\mathrm{tip}, \mathbf r)$ of chosen points, the functions
 that multiply $\sigma_p$ in [section 1.2](#12-what-is-computed). Set
 `SAVE_POINT_KERNELS = True` and give the point indices in `SAVE_KERNEL_INDICES`
-(or `SPECTROSCOPY_SAVE_KERNEL_INDICES`). The arrays `AM_KB`, `AM_Krough`,
-`FM_KB` and `FM_Krough` are stored in the checkpoint file of each point, on the
-kernel grid (±`KERNEL_HALF_WIDTH_NM`, `KERNEL_N` nodes).
+(or `SPECTROSCOPY_SAVE_KERNEL_INDICES`). At the end of the run they are all in one
+file of the run folder, `kernels.npz`:
+
+| entry | meaning |
+|---|---|
+| `idx` | the indices of the saved points (or gaps) |
+| `x_nm`, `y_nm` (`gap_nm`) | the tip position of each one |
+| `xk_nm`, `yk_nm` | the kernel grid, measured from the tip position (±`KERNEL_HALF_WIDTH_NM`, `KERNEL_N` nodes) |
+| `AM_KB`, `AM_Krough`, `FM_KB`, `FM_Krough` | the kernels, arrays `[n, KERNEL_N, KERNEL_N]` in the order of `idx` |
+
+While the run is going, each kernel is kept in its own file,
+`checkpoints/kernel_point_NNNNNN.npz` (`kernel_gap_NNNNNN.npz` in spectroscopy).
 
 ---
 
@@ -809,7 +821,7 @@ the roughness effect with the automatic domain ([technical notes, section
 
 **Cleaning up.** `kpfm-bem clean [CONFIG]` deletes the files that the program
 regenerates by itself:
-- the checkpoints of `OUTPUT_DIR`;
+- the checkpoints left in `OUTPUT_DIR` by interrupted runs (a finished run deletes its own);
 - the flat-film caches of `FLAT_CACHE_DIR`;
 - the compiled Numba kernels.
 

@@ -62,3 +62,4 @@ def test_csv_only_with_save_csv(tmp_path, save_csv):
     run = next((tmp_path/"out").iterdir())
     assert (run/"image.npz").exists()
     assert (run/"image_long.csv").exists() == save_csv
+    assert not (run/"checkpoints").exists()             # deleted at the end of the run

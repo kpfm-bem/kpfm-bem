@@ -20,7 +20,7 @@ import numpy as np
 from kpfm_bem.cli.scan import image_axes, output_folder, profile_points
 from kpfm_bem.config.options import sample_radius_nm
 from kpfm_bem.methods import get_method
-from kpfm_bem.run.tasks import run_full_bem_points
+from kpfm_bem.run.tasks import remove_checkpoints, run_full_bem_points
 
 QUANTITIES = (("V_AM", "Vrough_AM_V", "VB_AM_V", 1e3, "mV"), ("V_FM", "Vrough_FM_V", "VB_FM_V", 1e3, "mV"),
               ("C", "C_rough_F", "C_B_F", None, None), ("C'", "Cprime_rough_F_per_m", "Cprime_B_F_per_m", None, None),
@@ -115,6 +115,7 @@ def _run(P, cfg, out, label, log):
     try:
         with contextlib.redirect_stdout(buf):
             rows, _ = run_full_bem_points(P, dict(cfg, resume=False, save_png=False, show_plots=False), out)
+        remove_checkpoints(out)                 # RESUME = False: never reused
         err = None
     except Exception as e:                      # a refinement that the inputs do not allow
         rows, err = None, f"{type(e).__name__}: {e}"

@@ -10,7 +10,7 @@ import pandas as pd
 from kpfm_bem.cli.scan import METHOD_LABEL, output_folder, profile_points, requested_plot_modes, save_figure
 from kpfm_bem.methods import get_method
 from kpfm_bem.run.preflight import preflight_full_bem_points
-from kpfm_bem.run.tasks import run_full_bem_points, run_summary
+from kpfm_bem.run.tasks import finish_run, run_full_bem_points, run_summary
 
 
 def run(C):
@@ -18,8 +18,8 @@ def run(C):
     pts, s, p0, p1 = profile_points(cfg)
     out = output_folder(cfg, cfg["profile_run_name"])
     preflight_full_bem_points(pts, cfg, label="profile", output_dir=out)
-    results, meta = run_full_bem_points(pts, cfg, out,
-                                        save_kernel_indices=cfg["save_kernel_indices"] if cfg["save_point_kernels"] else ())
+    save_idx = cfg["save_kernel_indices"] if cfg["save_point_kernels"] else ()
+    results, meta = run_full_bem_points(pts, cfg, out, save_kernel_indices=save_idx)
     df = pd.DataFrame(results)
     df.insert(1, "s_nm", s)
     if cfg["save_csv"]:
@@ -71,6 +71,9 @@ def run(C):
         ax.set_xlabel("distance along profile (nm)"); ax.set_ylabel("h (nm)")
         ax.set_title("Topography below the tip (mean plane = 0)"); ax.grid(True, alpha=.3)
         save_figure(fig, cfg, out, "profile_topography.png")
+    kernels = finish_run(out, cfg, results, save_idx)
     print(f"{label} profile finished")
     print("Results:", out)
+    if kernels:
+        print("Kernels:", kernels)
     print(f"Wall time: {meta['wall_time_s']:.1f} s")

@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 from kpfm_bem.run.preflight import preflight_full_bem_points
-from kpfm_bem.run.tasks import run_full_bem_points
+from kpfm_bem.run.tasks import remove_checkpoints, run_full_bem_points
 
 
 def _points(cfg):
@@ -54,6 +54,7 @@ def _run(cfg0, points, outdir, workers):
     t0 = time.perf_counter()
     results, meta = run_full_bem_points(points, cfg, outdir)
     ext = time.perf_counter()-t0
+    remove_checkpoints(outdir)
     rt = np.asarray([float(r["runtime_s"]) for r in results], float)
     wall = float(meta["wall_time_s"])
     return {"workers": int(workers), "numba_threads_per_worker": int(cfg["numba_threads_per_worker"]),

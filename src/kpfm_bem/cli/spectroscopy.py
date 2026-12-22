@@ -9,7 +9,7 @@ import pandas as pd
 
 from kpfm_bem.cli.scan import output_folder, requested_plot_modes, save_figure, spectroscopy_gaps
 from kpfm_bem.run.preflight import preflight_spectroscopy
-from kpfm_bem.run.tasks import run_full_bem_vertical_spectroscopy, run_summary
+from kpfm_bem.run.tasks import finish_run, run_full_bem_vertical_spectroscopy, run_summary
 
 
 def _curve(cfg, out, x, ys, labels, ylabel, title, filename):
@@ -57,6 +57,9 @@ def run(C):
         for base, unit, scale, ylabel in caps:
             _curve(cfg, out, x, [scale*df[f"{base}_B_{unit}"], scale*df[f"{base}_rough_{unit}"]], ["flat sample", "rough"],
                    ylabel, f"Vertical spectroscopy: {base}", f"spectroscopy_{base}.png")
+    kernels = finish_run(out, cfg, results, save_idx)
     print("Full BEM vertical spectroscopy finished")
     print("Results:", out)
+    if kernels:
+        print("Kernels:", kernels)
     print(f"Wall time: {meta['wall_time_s']:.1f} s")

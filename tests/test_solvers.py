@@ -213,3 +213,33 @@ def test_first_order_deep_images_on_a_polar_grid():
     exact = _deep_images_field(np.ascontiguousarray(xc[:, :2]), q, np.ascontiguousarray(xc[:, 2]),
                                np.ascontiguousarray(obs), f.depth, f.cn)
     assert np.abs(grid-exact).max() < 1e-4*np.abs(exact).max()
+
+
+def test_saved_kernels_and_checkpoints_at_the_end(compact_cfg):
+    """Kernels go to their own checkpoint files, are reused by RESUME, and finish_run gathers them
+    in kernels.npz and deletes the checkpoints."""
+    from pathlib import Path
+    from kpfm_bem.run.tasks import finish_run
+    cfg = compact_cfg(resume=True, kpfm_mode="AM")
+    pts = np.array([[0.0, 0.0], [10.0, 0.0], [20.0, 0.0]])
+    first, _ = run_full_bem_points(pts, cfg, "out", save_kernel_indices=[0, 2])
+    ck = Path("out")/"checkpoints"
+    assert sorted(f.name for f in ck.iterdir()) == [
+        "kernel_point_000000.npz", "kernel_point_000002.npz",
+        "point_000000.npz", "point_000001.npz", "point_000002.npz"]
+    assert "AM_KB" not in np.load(ck/"point_000000.npz").files
+    again, _ = run_full_bem_points(pts, cfg, "out", save_kernel_indices=[0, 2])
+    assert all(r["cached"] for r in again)
+    (ck/"kernel_point_000002.npz").unlink()             # a lost kernel: that point is computed again
+    third, _ = run_full_bem_points(pts, cfg, "out", save_kernel_indices=[0, 2])
+    assert [r["cached"] for r in third] == [True, True, False]
+    one = np.load(ck/"kernel_point_000002.npz")["AM_Krough"]
+    path = finish_run("out", cfg, third, [0, 2])
+    assert not ck.exists()
+    z = np.load(path)
+    n = int(cfg["kernel_n"])
+    assert list(z["idx"]) == [0, 2] and list(z["x_nm"]) == [0.0, 20.0]
+    assert z["AM_KB"].shape == z["AM_Krough"].shape == (2, n, n) and "FM_KB" not in z.files
+    assert z["xk_nm"].shape == (n,) and z["xk_nm"][0] == -cfg["kernel_half_width_nm"]
+    assert np.array_equal(z["AM_Krough"][1], one)
+    assert np.all(np.isfinite(z["AM_Krough"])) and np.any(z["AM_KB"] != 0)
